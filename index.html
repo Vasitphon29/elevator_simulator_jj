@@ -16,7 +16,7 @@
     <style>
         /* Custom Fonts & Base Styles */
         body {
-            font-family: 'Prompt', sans-serif;
+            font-family: 'Gill Sans', 'Gill Sans MT', 'Prompt', Calibri, 'Trebuchet MS', sans-serif;
             background-color: #050505;
             color: #e5e5e5;
             margin: 0;
@@ -114,6 +114,7 @@
         /* Elevator Metallic Tactile Buttons */
         .elevator-btn {
             position: relative;
+            font-size: 1.8rem;
             background: radial-gradient(circle at 35% 30%, #2e2e33 0%, #17171a 70%, #0d0d0f 100%);
             border: 2px solid #35353b;
             box-shadow: 
@@ -285,7 +286,7 @@
                     <!-- Subtle Engraved Divider (hidden on landscape/desktop) -->
                     <div class="h-px w-full bg-gradient-to-r from-transparent via-zinc-700/60 to-transparent landscape:hidden lg:hidden"></div>
 
-                    <!-- Floor Buttons Grid (Generated Bottom-to-Top: B, G up to 17, NO Floor 13) -->
+                    <!-- Floor Buttons Grid (Generated Bottom-to-Top: B, G up to 19, NO Floor 13) -->
                     <div id="floorGrid" class="grid grid-cols-3 gap-2.5 sm:gap-3.5 px-1">
                         <!-- Buttons will be injected dynamically by JS in bottom-to-top order -->
                     </div>
@@ -584,7 +585,7 @@
                     const idx = FLOORS.indexOf(label);
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = 'elevator-btn h-12 sm:h-16 landscape:h-11 lg:h-14 rounded-full flex items-center justify-center text-lg sm:text-2xl landscape:text-lg lg:text-xl font-medium tracking-tight';
+                    btn.className = 'elevator-btn h-12 sm:h-16 landscape:h-11 lg:h-14 rounded-full flex items-center justify-center font-medium tracking-tight';
                     btn.textContent = label;
                     btn.dataset.floor = label;
                     btn.dataset.index = idx;
@@ -738,7 +739,7 @@
                     updateUI();
                     processNextMove();
                 }
-            }, 2800);
+            }, 4000);
         }
 
         /**
@@ -789,7 +790,7 @@
                     updateUI();
                     resetDoorHoldTimer();
                 }
-            }, 40);
+            }, 150);
         }
 
         /**
@@ -799,7 +800,7 @@
             clearTimeout(doorHoldTimer);
             doorHoldTimer = setTimeout(() => {
                 closeDoors();
-            }, 3200);
+            }, 7000);
         }
 
         /**
@@ -831,13 +832,13 @@
                         updateUI();
                     }
                 }
-            }, 40);
+            }, 150);
         }
 
         /**
          * Toast notification helper
          */
-        function showToast(msg, duration = 2500) {
+        function showToast(msg, duration = 2000) {
             toastText.textContent = msg;
             toastBox.classList.remove('opacity-0', 'pointer-events-none');
             clearTimeout(toastTimer);
