@@ -340,14 +340,10 @@
     </div>
 
     <script>
-          const soundElevator = new Audio('freesound_community-elevator-ding-at-arenco-tower-dubai-38520.mp3');
-          const pressButtonElevator = new Audio('dragon-studio-button-press-382713.mp3');
+          const audio = new Audio('sound.mp3');
 
-        function playSoundElevator() {
-             soundElevator.play();
-         }
-         function buttonElevator() {
-             pressButtonElevator.play();
+        function playSound() {
+             audio.play();
          }
         /**
          * ==========================================
@@ -656,7 +652,7 @@
          * Handle Floor Button Press
          */
         function handleFloorPress(targetIndex) {
-            buttonElevator();
+            sound.playClick();
 
             // If pressing the current floor while stopped or doors closing/opening
             if (targetIndex === state.currentIndex && !state.isMoving) {
@@ -758,7 +754,7 @@
             state.isWaitingToOpen = true;
             state.waitCountdown = 5;
             updateUI();
-            playSoundElevator();
+            sound.playChime();
             waitInterval = setInterval(() => {
                 state.waitCountdown -= 1;
                 if (state.waitCountdown <= 0) {
@@ -859,7 +855,7 @@
          * Function Button Listeners
          */
         btnOpenDoor.addEventListener('click', () => {
-            buttonElevator();
+            sound.playClick();
             btnOpenDoor.classList.add('door-active');
             setTimeout(() => btnOpenDoor.classList.remove('door-active'), 250);
 
@@ -869,7 +865,7 @@
         });
 
         btnCloseDoor.addEventListener('click', () => {
-            buttonElevator();
+            sound.playClick();
             btnCloseDoor.classList.add('door-active');
             setTimeout(() => btnCloseDoor.classList.remove('door-active'), 250);
 
