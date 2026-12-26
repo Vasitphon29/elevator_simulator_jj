@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <!-- Digital-7 Mono CDN for authentic 7-segment LED look -->
     <link href="https://fonts.cdnfonts.com/css/digital-7-mono" rel="stylesheet">
-
+    <link href="https://fonts.cdnfonts.com/css/alarm-clock" rel="stylesheet" />
     <style>
         /* Custom Fonts & Base Styles */
         body {
@@ -81,28 +81,36 @@
         }
 
         .font-digital {
-            font-family: 'Digital-7 Mono', 'Share Tech Mono', monospace;
+            font-family: 'alarm clock','Digital-7 Mono', 'Share Tech Mono', monospace;
             font-variant-numeric: tabular-nums;
         }
 
         .led-amber {
-            color: #ff9d00;
-            text-shadow: 0 0 12px rgba(255, 157, 0, 0.85), 0 0 24px rgba(255, 100, 0, 0.45);
+            color: #ffffff;
+            text-shadow: 0 0 12px rgba(255, 255, 255, 0.85), 0 0 24px rgba(255, 100, 0, 0.45);
+        }
+        .led-arrowup {
+            color: #0dff00;
+            text-shadow: 0 0 12px rgba(21, 255, 0, 0.85), 0 0 24px rgba(43, 255, 0, 0.45);
+        }
+        .led-arrowdown {
+            color: #ff0000;
+            text-shadow: 0 0 12px rgba(255, 0, 0, 0.85), 0 0 24px rgba(255, 0, 0, 0.45);
         }
 
         .led-status-text {
-            color: #ffb84d;
-            text-shadow: 0 0 8px rgba(255, 160, 0, 0.6);
+            color: #fffbfb;
+            text-shadow: 0 0 8px rgba(255, 251, 244, 0.6);
         }
 
         /* Animated Direction Arrows */
         @keyframes arrowPulseUp {
             0%, 100% { transform: translateY(2px); opacity: 0.4; }
-            50% { transform: translateY(-4px); opacity: 1; text-shadow: 0 0 14px #ff9d00; }
+            50% { transform: translateY(2px); opacity: 1; text-shadow: 0 0 14px #00ff00; }
         }
         @keyframes arrowPulseDown {
             0%, 100% { transform: translateY(-2px); opacity: 0.4; }
-            50% { transform: translateY(4px); opacity: 1; text-shadow: 0 0 14px #ff9d00; }
+            50% { transform: translateY(-2px); opacity: 1; text-shadow: 0 0 14px #ff0000; }
         }
         .animate-arrow-up {
             animation: arrowPulseUp 0.9s ease-in-out infinite;
@@ -135,12 +143,12 @@
 
         /* Active / Queued LED Glow Ring */
         .elevator-btn.queued {
-            border-color: #ff9d00;
-            color: #fff3db;
-            text-shadow: 0 0 10px #ff9d00, 0 0 20px #ff7700;
+            border-color: #1aff00;
+            color: #1aff00;
+            text-shadow: 0 0 10px #1aff00, 0 0 20px #1aff00;
             box-shadow: 
-                0 0 14px rgba(255, 157, 0, 0.6),
-                inset 0 0 10px rgba(255, 157, 0, 0.35),
+                0 0 14px rgba(30, 255, 0, 0.6),
+                inset 0 0 10px rgba(30, 255, 0, 0.35),
                 0 3px 6px rgba(0, 0, 0, 0.8);
         }
 
@@ -178,7 +186,7 @@
         }
         .door-leaf {
             background: linear-gradient(90deg, #1b1b1f 0%, #2c2c32 50%, #19191d 100%);
-            transition: transform 0.08s linear;
+            transition: transform 0.20s linear;
             border-color: #09090b;
         }
         .door-glow-inside {
@@ -243,8 +251,8 @@
                 <div class="flex items-center justify-between px-2">
                     <!-- Direction Arrow Container -->
                     <div class="flex flex-col items-center justify-center w-12 h-20">
-                        <span id="arrowUp" class="text-3xl leading-none text-zinc-800 transition-colors">▲</span>
-                        <span id="arrowDown" class="text-3xl leading-none text-zinc-800 transition-colors mt-1">▼</span>
+                        <span id="arrowUp" class="led-arrowup text-3xl leading-none text-zinc-800 transition-colors">▲</span>
+                        <span id="arrowDown" class="led-arrowdown text-3xl leading-none text-zinc-800 transition-colors mt-1">▼</span>
                     </div>
 
                     <!-- Current Floor Number -->
@@ -388,12 +396,12 @@
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
 
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(1100, now);
-                osc.frequency.exponentialRampToValueAtTime(220, now + 0.045);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1000, now);
+                osc.frequency.exponentialRampToValueAtTime(50, now + 0.045);
 
-                gain.gain.setValueAtTime(0.18, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                gain.gain.setValueAtTime(1.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.100, now + 0.05);
 
                 osc.connect(gain);
                 gain.connect(this.ctx.destination);
@@ -594,13 +602,13 @@
 
             // Direction Arrows
             arrowUp.className = 'text-3xl leading-none transition-colors ' +
-                (state.direction === 1 ? 'led-amber animate-arrow-up' : 'text-zinc-800/80');
+                (state.direction === 1 ? 'led-arrowup animate-arrow-up' : 'text-zinc-800/80');
             arrowDown.className = 'text-3xl leading-none mt-1 transition-colors ' +
-                (state.direction === -1 ? 'led-amber animate-arrow-down' : 'text-zinc-800/80');
+                (state.direction === -1 ? 'led-arrowdown animate-arrow-down' : 'text-zinc-800/80');
 
             // Status Text
             let statusStr = 'DOOR LOCKED';
-            if (state.isWaitingToOpen) statusStr = `ARRIVED (${state.waitCountdown}S)`;
+            if (state.isWaitingToOpen) statusStr = `ARRIVED`;
             else if (state.doorState === 'OPENING') statusStr = 'OPENING';
             else if (state.doorState === 'OPEN') statusStr = 'OPEN';
             else if (state.doorState === 'CLOSING') statusStr = 'CLOSING';
