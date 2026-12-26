@@ -89,28 +89,20 @@
             color: #ffffff;
             text-shadow: 0 0 12px rgba(255, 255, 255, 0.85), 0 0 24px rgba(255, 100, 0, 0.45);
         }
-        .led-arrowup {
-            color: #0dff00;
-            text-shadow: 0 0 12px rgba(21, 255, 0, 0.85), 0 0 24px rgba(43, 255, 0, 0.45);
-        }
-        .led-arrowdown {
-            color: #ff0000;
-            text-shadow: 0 0 12px rgba(255, 0, 0, 0.85), 0 0 24px rgba(255, 0, 0, 0.45);
-        }
 
         .led-status-text {
-            color: #fffbfb;
-            text-shadow: 0 0 8px rgba(255, 251, 244, 0.6);
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
         }
 
         /* Animated Direction Arrows */
         @keyframes arrowPulseUp {
             0%, 100% { transform: translateY(2px); opacity: 0.4; }
-            50% { transform: translateY(2px); opacity: 1; text-shadow: 0 0 14px #00ff00; }
+            50% { transform: translateY(-4px); opacity: 1; text-shadow: 0 0 14px #ff9d00; }
         }
         @keyframes arrowPulseDown {
             0%, 100% { transform: translateY(-2px); opacity: 0.4; }
-            50% { transform: translateY(-2px); opacity: 1; text-shadow: 0 0 14px #ff0000; }
+            50% { transform: translateY(4px); opacity: 1; text-shadow: 0 0 14px #ff9d00; }
         }
         .animate-arrow-up {
             animation: arrowPulseUp 0.9s ease-in-out infinite;
@@ -143,12 +135,12 @@
 
         /* Active / Queued LED Glow Ring */
         .elevator-btn.queued {
-            border-color: #1aff00;
-            color: #1aff00;
-            text-shadow: 0 0 10px #1aff00, 0 0 20px #1aff00;
+            border-color: #ffffff;
+            color: #ffffff;
+            text-shadow: 0 0 10px #ffffff, 0 0 20px #ffffff;
             box-shadow: 
-                0 0 14px rgba(30, 255, 0, 0.6),
-                inset 0 0 10px rgba(30, 255, 0, 0.35),
+                0 0 14px rgba(251, 251, 251, 0.6),
+                inset 0 0 10px rgba(255, 255, 255, 0.35),
                 0 3px 6px rgba(0, 0, 0, 0.8);
         }
 
@@ -186,7 +178,7 @@
         }
         .door-leaf {
             background: linear-gradient(90deg, #1b1b1f 0%, #2c2c32 50%, #19191d 100%);
-            transition: transform 0.20s linear;
+            transition: transform 0.08s linear;
             border-color: #09090b;
         }
         .door-glow-inside {
@@ -217,8 +209,8 @@
 <body class="p-3 sm:p-6">
 
     <!-- Main Elevator Control Panel Bezel -->
-    <div class="panel-bezel w-full max-w-[380px] sm:max-w-[410px] mx-auto">
-        <div class="brushed-metal rounded-[22px] p-5 sm:p-6 flex flex-col gap-5 relative">
+    <div class="panel-bezel w-full max-w-[380px] sm:max-w-[410px] landscape:max-w-[780px] lg:max-w-[820px] mx-auto transition-all duration-300">
+        <div class="brushed-metal rounded-[22px] p-4 sm:p-6 flex flex-col gap-4 sm:gap-5 relative">
 
             <!-- Top Screws & Mute Toggle Header -->
             <div class="flex items-center justify-between">
@@ -246,74 +238,85 @@
                 </div>
             </div>
 
-            <!-- Digital 7-Segment LED Display (No ghost 888 background) -->
-            <div class="led-display-screen rounded-xl p-4 sm:p-5 flex flex-col gap-3">
-                <div class="flex items-center justify-between px-2">
-                    <!-- Direction Arrow Container -->
-                    <div class="flex flex-col items-center justify-center w-12 h-20">
-                        <span id="arrowUp" class="led-arrowup text-3xl leading-none text-zinc-800 transition-colors">▲</span>
-                        <span id="arrowDown" class="led-arrowdown text-3xl leading-none text-zinc-800 transition-colors mt-1">▼</span>
-                    </div>
+            <!-- Main Content Grid: 1 column on portrait, 2 columns side-by-side on landscape / desktop -->
+            <div class="grid grid-cols-1 landscape:grid-cols-2 lg:grid-cols-2 gap-4 sm:gap-6 items-center">
 
-                    <!-- Current Floor Number -->
-                    <div class="flex-1 flex items-center justify-center">
-                        <div id="floorDisplay" class="font-digital led-amber text-[76px] sm:text-[86px] leading-none tracking-wider select-none min-w-[110px] text-center">G</div>
-                    </div>
+                <!-- Left Column: Digital LED Display & Status -->
+                <div class="flex flex-col gap-4 h-full justify-center">
+                    <!-- Digital 7-Segment LED Display (No ghost 888 background) -->
+                    <div class="led-display-screen rounded-xl p-4 sm:p-5 flex flex-col gap-3 h-full justify-center">
+                        <div class="flex items-center justify-between px-2">
+                            <!-- Direction Arrow Container -->
+                            <div class="flex flex-col items-center justify-center w-12 h-20">
+                                <span id="arrowUp" class="text-3xl leading-none text-zinc-800 transition-colors">▲</span>
+                                <span id="arrowDown" class="text-3xl leading-none text-zinc-800 transition-colors mt-1">▼</span>
+                            </div>
 
-                    <!-- Mini Info Column -->
-                    <div class="w-12 flex flex-col items-end justify-center gap-1 text-[10px] font-digital tracking-wider">
-                        <span class="text-zinc-500">MAX</span>
-                        <span class="text-zinc-300">1000KG</span>
-                        <span class="text-zinc-500 mt-1">LOAD</span>
-                        <span id="loadDisplay" class="text-emerald-400">OK</span>
+                            <!-- Current Floor Number -->
+                            <div class="flex-1 flex items-center justify-center">
+                                <div id="floorDisplay" class="font-digital led-amber text-[102px] sm:text-[106px] landscape:text-[125px] leading-none tracking-wider select-none min-w-[140px] text-center">G</div>
+                            </div>
+
+                            <!-- Mini Info Column -->
+                            <div class="w-12 flex flex-col items-end justify-center gap-1 text-[10px] font-digital tracking-wider">
+                                <span class="text-zinc-500">MAX</span>
+                                <span class="text-zinc-300">1000KG</span>
+                                <span class="text-zinc-500 mt-1">LOAD</span>
+                                <span id="loadDisplay" class="text-emerald-400">OK</span>
+                            </div>
+                        </div>
+
+                        <!-- Status Bar (DOOR LOCKED, OPENING, OPEN, CLOSING, EMERGENCY) -->
+                        <div class="border-t border-zinc-800/80 pt-2.5 flex items-center justify-between text-xs px-1">
+                            <span class="text-zinc-500 text-[11px]">สถานะลิฟต์</span>
+                            <span id="statusDisplay" class="font-digital led-status-text text-sm sm:text-base tracking-widest uppercase">DOOR LOCKED</span>
+                        </div>
+
+                        <!-- Visual Door Simulation Progress -->
+                        <div class="door-sim-container h-3 rounded-full w-full flex door-glow-inside">
+                            <div id="doorLeft" class="door-leaf w-1/2 h-full border-r border-zinc-950" style="transform: translateX(0%);"></div>
+                            <div id="doorRight" class="door-leaf w-1/2 h-full border-l border-zinc-950" style="transform: translateX(0%);"></div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Status Bar (DOOR LOCKED, OPENING, OPEN, CLOSING, EMERGENCY) -->
-                <div class="border-t border-zinc-800/80 pt-2.5 flex items-center justify-between text-xs px-1">
-                    <span class="text-zinc-500 text-[11px]">สถานะลิฟต์</span>
-                    <span id="statusDisplay" class="font-digital led-status-text text-sm sm:text-base tracking-widest uppercase">DOOR LOCKED</span>
+                <!-- Right Column: Floor Buttons Grid & Function Buttons -->
+                <div class="flex flex-col gap-3 sm:gap-4">
+                    <!-- Subtle Engraved Divider (hidden on landscape/desktop) -->
+                    <div class="h-px w-full bg-gradient-to-r from-transparent via-zinc-700/60 to-transparent landscape:hidden lg:hidden"></div>
+
+                    <!-- Floor Buttons Grid (Generated Bottom-to-Top: B, G up to 17, NO Floor 13) -->
+                    <div id="floorGrid" class="grid grid-cols-3 gap-2.5 sm:gap-3.5 px-1">
+                        <!-- Buttons will be injected dynamically by JS in bottom-to-top order -->
+                    </div>
+
+                    <!-- Subtle Engraved Divider -->
+                    <div class="h-px w-full bg-gradient-to-r from-transparent via-zinc-700/60 to-transparent"></div>
+
+                    <!-- Function Buttons Row: Open Door, Close Door, Alarm Bell -->
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5 px-1">
+                        <!-- Open Door Button (◄►) -->
+                        <button id="btnOpenDoor" class="elevator-btn h-12 sm:h-16 landscape:h-12 lg:h-14 rounded-full flex flex-col items-center justify-center gap-0.5" aria-label="เปิดประตู">
+                            <span class="text-base sm:text-xl font-bold tracking-tighter leading-none">◄►</span>
+                            <span class="text-[9px] text-zinc-400">เปิด</span>
+                        </button>
+
+                        <!-- Close Door Button (►◄) -->
+                        <button id="btnCloseDoor" class="elevator-btn h-12 sm:h-16 landscape:h-12 lg:h-14 rounded-full flex flex-col items-center justify-center gap-0.5" aria-label="ปิดประตู">
+                            <span class="text-base sm:text-xl font-bold tracking-tighter leading-none">►◄</span>
+                            <span class="text-[9px] text-zinc-400">ปิด</span>
+                        </button>
+
+                        <!-- Emergency Alarm Button (🔔) -->
+                        <button id="btnAlarm" class="elevator-btn alarm-btn h-12 sm:h-16 landscape:h-12 lg:h-14 rounded-full flex flex-col items-center justify-center gap-0.5 text-amber-400/90" aria-label="กระดิ่งฉุกเฉิน">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+                            </svg>
+                            <span class="text-[9px] text-amber-500/80">ฉุกเฉิน</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Visual Door Simulation Progress -->
-                <div class="door-sim-container h-3 rounded-full w-full flex door-glow-inside">
-                    <div id="doorLeft" class="door-leaf w-1/2 h-full border-r border-zinc-950" style="transform: translateX(0%);"></div>
-                    <div id="doorRight" class="door-leaf w-1/2 h-full border-l border-zinc-950" style="transform: translateX(0%);"></div>
-                </div>
-            </div>
-
-            <!-- Subtle Engraved Divider -->
-            <div class="h-px w-full bg-gradient-to-r from-transparent via-zinc-700/60 to-transparent"></div>
-
-            <!-- Floor Buttons Grid (Generated Bottom-to-Top: B, G up to 17, NO Floor 13) -->
-            <div id="floorGrid" class="grid grid-cols-3 gap-3 sm:gap-3.5 px-1">
-                <!-- Buttons will be injected dynamically by JS in bottom-to-top order -->
-            </div>
-
-            <!-- Subtle Engraved Divider -->
-            <div class="h-px w-full bg-gradient-to-r from-transparent via-zinc-700/60 to-transparent"></div>
-
-            <!-- Function Buttons Row: Open Door, Close Door, Alarm Bell -->
-            <div class="grid grid-cols-3 gap-3 sm:gap-3.5 px-1">
-                <!-- Open Door Button (◄►) -->
-                <button id="btnOpenDoor" class="elevator-btn h-14 sm:h-16 rounded-full flex flex-col items-center justify-center gap-0.5" aria-label="เปิดประตู">
-                    <span class="text-lg sm:text-xl font-bold tracking-tighter leading-none">◄►</span>
-                    <span class="text-[9px] text-zinc-400">เปิด</span>
-                </button>
-
-                <!-- Close Door Button (►◄) -->
-                <button id="btnCloseDoor" class="elevator-btn h-14 sm:h-16 rounded-full flex flex-col items-center justify-center gap-0.5" aria-label="ปิดประตู">
-                    <span class="text-lg sm:text-xl font-bold tracking-tighter leading-none">►◄</span>
-                    <span class="text-[9px] text-zinc-400">ปิด</span>
-                </button>
-
-                <!-- Emergency Alarm Button (🔔) -->
-                <button id="btnAlarm" class="elevator-btn alarm-btn h-14 sm:h-16 rounded-full flex flex-col items-center justify-center gap-0.5 text-amber-400/90" aria-label="กระดิ่งฉุกเฉิน">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
-                    </svg>
-                    <span class="text-[9px] text-amber-500/80">ฉุกเฉิน</span>
-                </button>
             </div>
 
             <!-- Queue Info & Bottom Screws -->
@@ -339,10 +342,10 @@
          * ==========================================
          * 1. Floor Configuration (Strictly NO Floor 13)
          * ==========================================
-         * Ordered logically from lowest index (0 = B) to highest (19 = 19)
+         * Ordered logically from lowest index (0 = B) to highest (17 = 17)
          */
         const FLOORS = [
-            'B', 'G', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '12A', '14', '15', '16', '17', '18', '19'
+            'B3', 'B2', 'B1', 'P', 'G', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '12A', '14', '15', '16', '17', '18', '19'
         ];
 
         // Visual arrangement from top row to bottom row (so B & G are at the bottom like a real panel)
@@ -353,7 +356,8 @@
             ['8',  '9',  '10'],
             ['5',  '6',  '7'],
             ['2',  '3',  '4'],
-            ['B',  'G',  '1']
+            ['P',  'G',  '1'],
+            ['B3',  'B2',  'B1']
         ];
 
         /**
@@ -396,12 +400,12 @@
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
 
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(1000, now);
-                osc.frequency.exponentialRampToValueAtTime(50, now + 0.045);
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(1100, now);
+                osc.frequency.exponentialRampToValueAtTime(220, now + 0.045);
 
-                gain.gain.setValueAtTime(1.18, now);
-                gain.gain.exponentialRampToValueAtTime(0.100, now + 0.05);
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
 
                 osc.connect(gain);
                 gain.connect(this.ctx.destination);
@@ -580,7 +584,7 @@
                     const idx = FLOORS.indexOf(label);
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = 'elevator-btn h-14 sm:h-16 rounded-full flex items-center justify-center text-xl sm:text-2xl font-medium tracking-tight';
+                    btn.className = 'elevator-btn h-12 sm:h-16 landscape:h-11 lg:h-14 rounded-full flex items-center justify-center text-lg sm:text-2xl landscape:text-lg lg:text-xl font-medium tracking-tight';
                     btn.textContent = label;
                     btn.dataset.floor = label;
                     btn.dataset.index = idx;
@@ -602,9 +606,9 @@
 
             // Direction Arrows
             arrowUp.className = 'text-3xl leading-none transition-colors ' +
-                (state.direction === 1 ? 'led-arrowup animate-arrow-up' : 'text-zinc-800/80');
+                (state.direction === 1 ? 'led-amber animate-arrow-up' : 'text-zinc-800/80');
             arrowDown.className = 'text-3xl leading-none mt-1 transition-colors ' +
-                (state.direction === -1 ? 'led-arrowdown animate-arrow-down' : 'text-zinc-800/80');
+                (state.direction === -1 ? 'led-amber animate-arrow-down' : 'text-zinc-800/80');
 
             // Status Text
             let statusStr = 'DOOR LOCKED';
@@ -750,7 +754,6 @@
                 state.waitCountdown -= 1;
                 if (state.waitCountdown <= 0) {
                     clearInterval(waitInterval);
-                    
                     state.isWaitingToOpen = false;
                     
                     updateUI();
