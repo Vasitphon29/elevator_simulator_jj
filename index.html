@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ลิฟต์อาคารสูง - Elevator Control Panel</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt (Thai) & Share Tech Mono / Orbitron fallback -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Digital-7 Mono CDN for authentic 7-segment LED look -->
+    <link href="https://fonts.cdnfonts.com/css/digital-7-mono" rel="stylesheet">
+
+    <style>
+        /* Custom Fonts & Base Styles */
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #050505;
+            color: #e5e5e5;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* Brushed Dark Stainless Steel Texture */
+        .brushed-metal {
+            background-color: #141416;
+            background-image: 
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(255, 255, 255, 0.015) 0px,
+                    rgba(255, 255, 255, 0.015) 1px,
+                    transparent 1px,
+                    transparent 3px
+                ),
+                linear-gradient(135deg, #1f1f23 0%, #101012 45%, #18181b 55%, #0a0a0c 100%);
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.15),
+                inset 0 -2px 6px rgba(0, 0, 0, 0.9),
+                0 25px 60px rgba(0, 0, 0, 0.95),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+
+        /* Outer Bezel Frame */
+        .panel-bezel {
+            background: linear-gradient(145deg, #2a2a2e, #0c0c0e);
+            padding: 6px;
+            border-radius: 28px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9), inset 0 1px 1px rgba(255,255,255,0.2);
+        }
+
+        /* Digital 7-Segment LED Display */
+        .led-display-screen {
+            background: #020203;
+            box-shadow: 
+                inset 0 4px 15px rgba(0, 0, 0, 1),
+                0 1px 0 rgba(255, 255, 255, 0.08);
+            border: 2px solid #1a1a1d;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .led-display-screen::after {
+            /* Subtle glass reflection */
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 45%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 100%);
+            pointer-events: none;
+        }
+
+        .font-digital {
+            font-family: 'Digital-7 Mono', 'Share Tech Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .led-amber {
+            color: #ff9d00;
+            text-shadow: 0 0 12px rgba(255, 157, 0, 0.85), 0 0 24px rgba(255, 100, 0, 0.45);
+        }
+
+        .led-status-text {
+            color: #ffb84d;
+            text-shadow: 0 0 8px rgba(255, 160, 0, 0.6);
+        }
+
+        /* Animated Direction Arrows */
+        @keyframes arrowPulseUp {
+            0%, 100% { transform: translateY(2px); opacity: 0.4; }
+            50% { transform: translateY(-4px); opacity: 1; text-shadow: 0 0 14px #ff9d00; }
+        }
+        @keyframes arrowPulseDown {
+            0%, 100% { transform: translateY(-2px); opacity: 0.4; }
+            50% { transform: translateY(4px); opacity: 1; text-shadow: 0 0 14px #ff9d00; }
+        }
+        .animate-arrow-up {
+            animation: arrowPulseUp 0.9s ease-in-out infinite;
+        }
+        .animate-arrow-down {
+            animation: arrowPulseDown 0.9s ease-in-out infinite;
+        }
+
+        /* Elevator Metallic Tactile Buttons */
+        .elevator-btn {
+            position: relative;
+            background: radial-gradient(circle at 35% 30%, #2e2e33 0%, #17171a 70%, #0d0d0f 100%);
+            border: 2px solid #35353b;
+            box-shadow: 
+                0 4px 8px rgba(0, 0, 0, 0.7),
+                inset 0 1px 2px rgba(255, 255, 255, 0.15),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.8);
+            transition: transform 0.08s ease, box-shadow 0.15s ease, border-color 0.2s ease, color 0.2s ease;
+            color: #d1d5db;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .elevator-btn:active, .elevator-btn.pressed {
+            transform: scale(0.92) translateY(2px);
+            box-shadow: 
+                0 1px 2px rgba(0, 0, 0, 0.9),
+                inset 0 3px 6px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Active / Queued LED Glow Ring */
+        .elevator-btn.queued {
+            border-color: #ff9d00;
+            color: #fff3db;
+            text-shadow: 0 0 10px #ff9d00, 0 0 20px #ff7700;
+            box-shadow: 
+                0 0 14px rgba(255, 157, 0, 0.6),
+                inset 0 0 10px rgba(255, 157, 0, 0.35),
+                0 3px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Current Floor Highlight Ring (subtle cool white/blue when stopped here) */
+        .elevator-btn.current-floor:not(.queued) {
+            border-color: rgba(255, 255, 255, 0.45);
+            color: #ffffff;
+        }
+
+        /* Alarm Button Red Glow */
+        .elevator-btn.alarm-btn:active, .elevator-btn.alarm-btn.active {
+            border-color: #ef4444;
+            color: #fee2e2;
+            text-shadow: 0 0 12px #ef4444;
+            box-shadow: 
+                0 0 18px rgba(239, 68, 68, 0.8),
+                inset 0 0 12px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Door Open/Close Button Flash */
+        .elevator-btn.door-active {
+            border-color: #38bdf8;
+            color: #e0f2fe;
+            text-shadow: 0 0 10px #38bdf8;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.6), inset 0 0 8px rgba(56, 189, 248, 0.3);
+        }
+
+        /* Visual Door Simulation Bar */
+        .door-sim-container {
+            background: #040405;
+            border: 1px solid #26262b;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.9);
+            overflow: hidden;
+            position: relative;
+        }
+        .door-leaf {
+            background: linear-gradient(90deg, #1b1b1f 0%, #2c2c32 50%, #19191d 100%);
+            transition: transform 0.08s linear;
+            border-color: #09090b;
+        }
+        .door-glow-inside {
+            background: radial-gradient(circle at center, rgba(255, 200, 120, 0.18) 0%, rgba(0,0,0,0.9) 85%);
+        }
+
+        /* Screw heads for realism */
+        .screw {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #4b4b52, #151517);
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.1);
+            position: relative;
+        }
+        .screw::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 15%;
+            right: 15%;
+            height: 1.5px;
+            background: #09090a;
+            transform: translateY(-50%) rotate(35deg);
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6">
+
+    <!-- Main Elevator Control Panel Bezel -->
+    <div class="panel-bezel w-full max-w-[380px] sm:max-w-[410px] mx-auto">
+        <div class="brushed-metal rounded-[22px] p-5 sm:p-6 flex flex-col gap-5 relative">
+
+            <!-- Top Screws & Mute Toggle Header -->
+            <div class="flex items-center justify-between">
+                <div class="screw"></div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] tracking-[0.2em] text-zinc-500 uppercase font-medium">Sky Tower Express</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <!-- Mute / Unmute Button -->
+                    <button id="muteBtn" title="เปิด/ปิดเสียง" class="p-1.5 rounded-full bg-zinc-900/80 border border-zinc-700/80 text-zinc-300 hover:text-amber-400 hover:border-amber-500/50 transition-colors focus:outline-none">
+                        <!-- Sound On SVG -->
+                        <svg id="iconSoundOn" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        </svg>
+                        <!-- Sound Off SVG -->
+                        <svg id="iconSoundOff" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </button>
+                    <div class="screw"></div>
+                </div>
+            </div>
+
+            <!-- Digital 7-Segment LED Display (No ghost 888 background) -->
+            <div class="led-display-screen rounded-xl p-4 sm:p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between px-2">
+                    <!-- Direction Arrow Container -->
+                    <div class="flex flex-col items-center justify-center w-12 h-20">
+                        <span id="arrowUp" class="text-3xl leading-none text-zinc-800 transition-colors">▲</span>
+                        <span id="arrowDown" class="text-3xl leading-none text-zinc-800 transition-colors mt-1">▼</span>
+                    </div>
+
+                    <!-- Current Floor Number -->
+                    <div class="flex-1 flex items-center justify-center">
+                        <div id="floorDisplay" class="font-digital led-amber text-[76px] sm:text-[86px] leading-none tracking-wider select-none min-w-[110px] text-center">G</div>
+                    </div>
+
+                    <!-- Mini Info Column -->
+                    <div class="w-12 flex flex-col items-end justify-center gap-1 text-[10px] font-digital tracking-wider">
+                        <span class="text-zinc-500">MAX</span>
+                        <span class="text-zinc-300">1000KG</span>
+                        <span class="text-zinc-500 mt-1">LOAD</span>
+                        <span id="loadDisplay" class="text-emerald-400">OK</span>
+                    </div>
+                </div>
+
+                <!-- Status Bar (DOOR LOCKED, OPENING, OPEN, CLOSING, EMERGENCY) -->
+                <div class="border-t border-zinc-800/80 pt-2.5 flex items-center justify-between text-xs px-1">
+                    <span class="text-zinc-500 text-[11px]">สถานะลิฟต์</span>
+                    <span id="statusDisplay" class="font-digital led-status-text text-sm sm:text-base tracking-widest uppercase">DOOR LOCKED</span>
+                </div>
+
+                <!-- Visual Door Simulation Progress -->
+                <div class="door-sim-container h-3 rounded-full w-full flex door-glow-inside">
+                    <div id="doorLeft" class="door-leaf w-1/2 h-full border-r border-zinc-950" style="transform: translateX(0%);"></div>
+                    <div id="doorRight" class="door-leaf w-1/2 h-full border-l border-zinc-950" style="transform: translateX(0%);"></div>
+                </div>
+            </div>
+
+            <!-- Subtle Engraved Divider -->
+            <div class="h-px w-full bg-gradient-to-r from-transparent via-zinc-700/60 to-transparent"></div>
+
+            <!-- Floor Buttons Grid (Generated Bottom-to-Top: B, G up to 17, NO Floor 13) -->
+            <div id="floorGrid" class="grid grid-cols-3 gap-3 sm:gap-3.5 px-1">
+                <!-- Buttons will be injected dynamically by JS in bottom-to-top order -->
+            </div>
+
+            <!-- Subtle Engraved Divider -->
+            <div class="h-px w-full bg-gradient-to-r from-transparent via-zinc-700/60 to-transparent"></div>
+
+            <!-- Function Buttons Row: Open Door, Close Door, Alarm Bell -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-3.5 px-1">
+                <!-- Open Door Button (◄►) -->
+                <button id="btnOpenDoor" class="elevator-btn h-14 sm:h-16 rounded-full flex flex-col items-center justify-center gap-0.5" aria-label="เปิดประตู">
+                    <span class="text-lg sm:text-xl font-bold tracking-tighter leading-none">◄►</span>
+                    <span class="text-[9px] text-zinc-400">เปิด</span>
+                </button>
+
+                <!-- Close Door Button (►◄) -->
+                <button id="btnCloseDoor" class="elevator-btn h-14 sm:h-16 rounded-full flex flex-col items-center justify-center gap-0.5" aria-label="ปิดประตู">
+                    <span class="text-lg sm:text-xl font-bold tracking-tighter leading-none">►◄</span>
+                    <span class="text-[9px] text-zinc-400">ปิด</span>
+                </button>
+
+                <!-- Emergency Alarm Button (🔔) -->
+                <button id="btnAlarm" class="elevator-btn alarm-btn h-14 sm:h-16 rounded-full flex flex-col items-center justify-center gap-0.5 text-amber-400/90" aria-label="กระดิ่งฉุกเฉิน">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+                    </svg>
+                    <span class="text-[9px] text-amber-500/80">ฉุกเฉิน</span>
+                </button>
+            </div>
+
+            <!-- Queue Info & Bottom Screws -->
+            <div class="flex items-center justify-between pt-1">
+                <div class="screw"></div>
+                <div id="queueText" class="text-[11px] text-zinc-500 font-light truncate max-w-[220px] text-center">
+                    พร้อมให้บริการ
+                </div>
+                <div class="screw"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Emergency Toast Message Box (No alert() used) -->
+    <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-red-950/95 border border-red-500/60 text-red-100 px-5 py-2.5 rounded-full text-xs sm:text-sm shadow-2xl backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2 z-50">
+        <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+        <span id="toastText">กำลังส่งสัญญาณแจ้งเหตุฉุกเฉิน...</span>
+    </div>
+
+    <script>
+        /**
+         * ==========================================
+         * 1. Floor Configuration (Strictly NO Floor 13)
+         * ==========================================
+         * Ordered logically from lowest index (0 = B) to highest (19 = 19)
+         */
+        const FLOORS = [
+            'B', 'G', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '12A', '14', '15', '16', '17', '18', '19'
+        ];
+
+        // Visual arrangement from top row to bottom row (so B & G are at the bottom like a real panel)
+        const BUTTON_ROWS_TOP_TO_BOTTOM = [
+            ['17', '18', '19'],
+            ['14', '15', '16'],
+            ['11', '12', '12A'],
+            ['8',  '9',  '10'],
+            ['5',  '6',  '7'],
+            ['2',  '3',  '4'],
+            ['B',  'G',  '1']
+        ];
+
+        /**
+         * ==========================================
+         * 2. Web Audio API Synthesizer (iOS/Safari Safe)
+         * ==========================================
+         */
+        class ElevatorSound {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.alarmOsc = null;
+                this.alarmGain = null;
+                this.alarmInterval = null;
+            }
+
+            unlock() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+            }
+
+            setMuted(muted) {
+                this.muted = muted;
+                if (muted) this.stopAlarm();
+            }
+
+            // Crisp mechanical button click
+            playClick() {
+                this.unlock();
+                if (this.muted || !this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(1100, now);
+                osc.frequency.exponentialRampToValueAtTime(220, now + 0.045);
+
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.055);
+            }
+
+            // Pleasant dual-tone arrival chime ("Ding-Dong")
+            playChime() {
+                this.unlock();
+                if (this.muted || !this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                // First chime (E5)
+                this._playBellTone(659.25, now, 0.9, 0.16);
+                // Second chime (C5) slightly after
+                this._playBellTone(523.25, now + 0.32, 1.3, 0.13);
+            }
+
+            _playBellTone(freq, startTime, duration, volume) {
+                const osc = this.ctx.createOscillator();
+                const overtone = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, startTime);
+
+                overtone.type = 'sine';
+                overtone.frequency.setValueAtTime(freq * 2.0, startTime);
+
+                const overtoneGain = this.ctx.createGain();
+                overtoneGain.gain.setValueAtTime(volume * 0.25, startTime);
+                overtoneGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration * 0.6);
+
+                gain.gain.setValueAtTime(0.001, startTime);
+                gain.gain.linearRampToValueAtTime(volume, startTime + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+                osc.connect(gain);
+                overtone.connect(overtoneGain);
+                overtoneGain.connect(this.ctx.destination);
+                gain.connect(this.ctx.destination);
+
+                osc.start(startTime);
+                overtone.start(startTime);
+                osc.stop(startTime + duration + 0.05);
+                overtone.stop(startTime + duration + 0.05);
+            }
+
+            // Subtle pneumatic/hydraulic door whoosh
+            playDoorSound(isOpening) {
+                this.unlock();
+                if (this.muted || !this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const bufferSize = this.ctx.sampleRate * 0.9;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                if (isOpening) {
+                    filter.frequency.setValueAtTime(220, now);
+                    filter.frequency.linearRampToValueAtTime(520, now + 0.4);
+                    filter.frequency.linearRampToValueAtTime(160, now + 0.9);
+                } else {
+                    filter.frequency.setValueAtTime(380, now);
+                    filter.frequency.linearRampToValueAtTime(140, now + 0.9);
+                }
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.045, now + 0.15);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                noise.start(now);
+            }
+
+            // Emergency Alarm Bell (repetitive metallic ring)
+            startAlarm() {
+                this.unlock();
+                if (this.muted || !this.ctx) return;
+                if (this.alarmInterval) return;
+
+                const ring = () => {
+                    if (this.muted || !this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.setValueAtTime(660, now + 0.08);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                };
+
+                ring();
+                this.alarmInterval = setInterval(ring, 240);
+            }
+
+            stopAlarm() {
+                if (this.alarmInterval) {
+                    clearInterval(this.alarmInterval);
+                    this.alarmInterval = null;
+                }
+            }
+        }
+
+        /**
+         * ==========================================
+         * 3. Elevator State Machine & Queue Physics
+         * ==========================================
+         */
+        const sound = new ElevatorSound();
+
+        const state = {
+            currentIndex: FLOORS.indexOf('G'), // Start at Ground floor
+            direction: 0, // 0 = idle, 1 = up, -1 = down
+            queue: new Set(), // Set of floor indices
+            doorState: 'LOCKED', // 'LOCKED', 'OPENING', 'OPEN', 'CLOSING'
+            doorProgress: 0, // 0 = closed, 1 = fully open
+            isMoving: false,
+            isWaitingToOpen: false,
+            waitCountdown: 0
+        };
+
+        // Timers
+        let moveTimer = null;
+        let doorTimer = null;
+        let doorHoldTimer = null;
+        let waitInterval = null;
+        let toastTimer = null;
+
+        // DOM Elements
+        const floorGrid = document.getElementById('floorGrid');
+        const floorDisplay = document.getElementById('floorDisplay');
+        const statusDisplay = document.getElementById('statusDisplay');
+        const arrowUp = document.getElementById('arrowUp');
+        const arrowDown = document.getElementById('arrowDown');
+        const doorLeft = document.getElementById('doorLeft');
+        const doorRight = document.getElementById('doorRight');
+        const queueText = document.getElementById('queueText');
+        const btnOpenDoor = document.getElementById('btnOpenDoor');
+        const btnCloseDoor = document.getElementById('btnCloseDoor');
+        const btnAlarm = document.getElementById('btnAlarm');
+        const muteBtn = document.getElementById('muteBtn');
+        const iconSoundOn = document.getElementById('iconSoundOn');
+        const iconSoundOff = document.getElementById('iconSoundOff');
+        const toastBox = document.getElementById('toastBox');
+        const toastText = document.getElementById('toastText');
+
+        const floorButtons = new Map();
+
+        /**
+         * Build the Floor Buttons Grid (Bottom-to-Top layout)
+         */
+        function buildButtons() {
+            floorGrid.innerHTML = '';
+            BUTTON_ROWS_TOP_TO_BOTTOM.forEach(row => {
+                row.forEach(label => {
+                    const idx = FLOORS.indexOf(label);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'elevator-btn h-14 sm:h-16 rounded-full flex items-center justify-center text-xl sm:text-2xl font-medium tracking-tight';
+                    btn.textContent = label;
+                    btn.dataset.floor = label;
+                    btn.dataset.index = idx;
+
+                    btn.addEventListener('click', () => handleFloorPress(idx));
+                    floorGrid.appendChild(btn);
+                    floorButtons.set(idx, btn);
+                });
+            });
+            updateUI();
+        }
+
+        /**
+         * Update all visual indicators on the panel
+         */
+        function updateUI() {
+            const currentFloorLabel = FLOORS[state.currentIndex];
+            floorDisplay.textContent = currentFloorLabel;
+
+            // Direction Arrows
+            arrowUp.className = 'text-3xl leading-none transition-colors ' +
+                (state.direction === 1 ? 'led-amber animate-arrow-up' : 'text-zinc-800/80');
+            arrowDown.className = 'text-3xl leading-none mt-1 transition-colors ' +
+                (state.direction === -1 ? 'led-amber animate-arrow-down' : 'text-zinc-800/80');
+
+            // Status Text
+            let statusStr = 'DOOR LOCKED';
+            if (state.isWaitingToOpen) statusStr = `ARRIVED (${state.waitCountdown}S)`;
+            else if (state.doorState === 'OPENING') statusStr = 'OPENING';
+            else if (state.doorState === 'OPEN') statusStr = 'OPEN';
+            else if (state.doorState === 'CLOSING') statusStr = 'CLOSING';
+            else if (state.isMoving) statusStr = state.direction === 1 ? 'GOING UP' : 'GOING DOWN';
+            statusDisplay.textContent = statusStr;
+
+            // Visual Doors
+            const translateVal = state.doorProgress * 92; // leave slight edge visible
+            doorLeft.style.transform = `translateX(-${translateVal}%)`;
+            doorRight.style.transform = `translateX(${translateVal}%)`;
+
+            // Update floor buttons LED state
+            floorButtons.forEach((btn, idx) => {
+                btn.classList.toggle('queued', state.queue.has(idx));
+                btn.classList.toggle('current-floor', idx === state.currentIndex && !state.isMoving);
+            });
+
+            // Queue summary text
+            if (state.isWaitingToOpen) {
+                queueText.textContent = `ถึงชั้น ${currentFloorLabel} แล้ว — กำลังเปิดประตูใน ${state.waitCountdown} วินาที`;
+            } else if (state.queue.size === 0) {
+                queueText.textContent = state.isMoving ? 'กำลังเคลื่อนที่...' : 'พร้อมให้บริการ';
+            } else {
+                const sortedLabels = Array.from(state.queue)
+                    .sort((a, b) => a - b)
+                    .map(i => FLOORS[i]);
+                queueText.textContent = `คิวชั้น: ${sortedLabels.join(', ')}`;
+            }
+        }
+
+        /**
+         * Handle Floor Button Press
+         */
+        function handleFloorPress(targetIndex) {
+            sound.playClick();
+
+            // If pressing the current floor while stopped or doors closing/opening
+            if (targetIndex === state.currentIndex && !state.isMoving) {
+                if (state.isWaitingToOpen) {
+                    return;
+                }
+                if (state.doorState === 'LOCKED' || state.doorState === 'CLOSING') {
+                    openDoors();
+                } else if (state.doorState === 'OPEN') {
+                    resetDoorHoldTimer();
+                }
+                return;
+            }
+
+            // Add to queue
+            state.queue.add(targetIndex);
+            updateUI();
+
+            // Start moving if currently idle, not waiting to open, and doors are locked
+            if (!state.isMoving && !state.isWaitingToOpen && state.doorState === 'LOCKED') {
+                processNextMove();
+            }
+        }
+
+        /**
+         * Smart Direction-First Queue Scheduling (LOOK algorithm)
+         */
+        function decideNextDirection() {
+            if (state.queue.size === 0) return 0;
+
+            const hasAbove = Array.from(state.queue).some(i => i > state.currentIndex);
+            const hasBelow = Array.from(state.queue).some(i => i < state.currentIndex);
+
+            if (state.direction === 1) {
+                return hasAbove ? 1 : (hasBelow ? -1 : 0);
+            } else if (state.direction === -1) {
+                return hasBelow ? -1 : (hasAbove ? 1 : 0);
+            } else {
+                // Idle: pick nearest queued floor
+                let nearestDist = Infinity;
+                let nearestDir = 0;
+                state.queue.forEach(idx => {
+                    const dist = Math.abs(idx - state.currentIndex);
+                    if (dist < nearestDist) {
+                        nearestDist = dist;
+                        nearestDir = idx > state.currentIndex ? 1 : -1;
+                    }
+                });
+                return nearestDir;
+            }
+        }
+
+        /**
+         * Move the elevator step by step
+         */
+        function processNextMove() {
+            clearTimeout(moveTimer);
+
+            if (state.queue.size === 0) {
+                state.isMoving = false;
+                state.direction = 0;
+                updateUI();
+                return;
+            }
+
+            const nextDir = decideNextDirection();
+            if (nextDir === 0) {
+                state.isMoving = false;
+                state.direction = 0;
+                updateUI();
+                return;
+            }
+
+            state.direction = nextDir;
+            state.isMoving = true;
+            updateUI();
+
+            // Realistic high-rise travel time per floor (2.8 seconds per floor)
+            moveTimer = setTimeout(() => {
+                state.currentIndex += state.direction;
+
+                // Arrived at a queued floor! Wait 5 seconds before chime & opening doors
+                if (state.queue.has(state.currentIndex)) {
+                    state.queue.delete(state.currentIndex);
+                    state.isMoving = false;
+                    startArrivalWait();
+                } else {
+                    updateUI();
+                    processNextMove();
+                }
+            }, 2800);
+        }
+
+        /**
+         * Wait 5 full seconds upon arrival before playing chime and opening doors
+         */
+        function startArrivalWait() {
+            clearInterval(waitInterval);
+            state.isWaitingToOpen = true;
+            state.waitCountdown = 5;
+            updateUI();
+            sound.playChime();
+            waitInterval = setInterval(() => {
+                state.waitCountdown -= 1;
+                if (state.waitCountdown <= 0) {
+                    clearInterval(waitInterval);
+                    
+                    state.isWaitingToOpen = false;
+                    
+                    updateUI();
+                    openDoors();
+                } else {
+                    updateUI();
+                }
+            }, 1000);
+        }
+
+        /**
+         * Smooth Door Open Animation
+         */
+        function openDoors() {
+            if (state.isMoving) return;
+            clearInterval(doorTimer);
+            clearTimeout(doorHoldTimer);
+
+            if (state.doorState !== 'OPENING' && state.doorState !== 'OPEN') {
+                sound.playDoorSound(true);
+            }
+
+            state.doorState = 'OPENING';
+            updateUI();
+
+            doorTimer = setInterval(() => {
+                state.doorProgress = Math.min(1, state.doorProgress + 0.05);
+                updateUI();
+
+                if (state.doorProgress >= 1) {
+                    clearInterval(doorTimer);
+                    state.doorState = 'OPEN';
+                    updateUI();
+                    resetDoorHoldTimer();
+                }
+            }, 40);
+        }
+
+        /**
+         * Hold doors open for 3.2 seconds before auto-closing
+         */
+        function resetDoorHoldTimer() {
+            clearTimeout(doorHoldTimer);
+            doorHoldTimer = setTimeout(() => {
+                closeDoors();
+            }, 3200);
+        }
+
+        /**
+         * Smooth Door Close Animation
+         */
+        function closeDoors() {
+            if (state.isMoving || state.doorState === 'LOCKED' || state.doorState === 'CLOSING') return;
+            clearInterval(doorTimer);
+            clearTimeout(doorHoldTimer);
+
+            sound.playDoorSound(false);
+            state.doorState = 'CLOSING';
+            updateUI();
+
+            doorTimer = setInterval(() => {
+                state.doorProgress = Math.max(0, state.doorProgress - 0.05);
+                updateUI();
+
+                if (state.doorProgress <= 0) {
+                    clearInterval(doorTimer);
+                    state.doorState = 'LOCKED';
+                    updateUI();
+
+                    // Continue moving if there are remaining floors in queue
+                    if (state.queue.size > 0) {
+                        setTimeout(processNextMove, 300);
+                    } else {
+                        state.direction = 0;
+                        updateUI();
+                    }
+                }
+            }, 40);
+        }
+
+        /**
+         * Toast notification helper
+         */
+        function showToast(msg, duration = 2500) {
+            toastText.textContent = msg;
+            toastBox.classList.remove('opacity-0', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastBox.classList.add('opacity-0', 'pointer-events-none');
+            }, duration);
+        }
+
+        /**
+         * Function Button Listeners
+         */
+        btnOpenDoor.addEventListener('click', () => {
+            sound.playClick();
+            btnOpenDoor.classList.add('door-active');
+            setTimeout(() => btnOpenDoor.classList.remove('door-active'), 250);
+
+            if (!state.isMoving && !state.isWaitingToOpen) {
+                openDoors();
+            }
+        });
+
+        btnCloseDoor.addEventListener('click', () => {
+            sound.playClick();
+            btnCloseDoor.classList.add('door-active');
+            setTimeout(() => btnCloseDoor.classList.remove('door-active'), 250);
+
+            if (!state.isMoving && (state.doorState === 'OPEN' || state.doorState === 'OPENING')) {
+                closeDoors();
+            }
+        });
+
+        // Alarm button (press & hold OR tap)
+        const triggerAlarmStart = (e) => {
+            e.preventDefault();
+            btnAlarm.classList.add('active');
+            sound.startAlarm();
+            statusDisplay.textContent = 'EMERGENCY';
+            showToast('กำลังส่งสัญญาณกระดิ่งฉุกเฉินไปยังห้องควบคุม...', 3000);
+        };
+        const triggerAlarmEnd = () => {
+            btnAlarm.classList.remove('active');
+            sound.stopAlarm();
+            updateUI();
+        };
+
+        btnAlarm.addEventListener('mousedown', triggerAlarmStart);
+        btnAlarm.addEventListener('touchstart', triggerAlarmStart, { passive: false });
+        window.addEventListener('mouseup', triggerAlarmEnd);
+        window.addEventListener('touchend', triggerAlarmEnd);
+        window.addEventListener('touchcancel', triggerAlarmEnd);
+
+        // Mute / Unmute Toggle
+        muteBtn.addEventListener('click', () => {
+            const nextMuted = !sound.muted;
+            sound.setMuted(nextMuted);
+            iconSoundOn.classList.toggle('hidden', nextMuted);
+            iconSoundOff.classList.toggle('hidden', !nextMuted);
+            if (!nextMuted) {
+                sound.playClick();
+            }
+        });
+
+        // Unlock AudioContext on first user interaction anywhere on the page (for iOS/Safari)
+        document.body.addEventListener('touchstart', () => sound.unlock(), { once: true, passive: true });
+        document.body.addEventListener('click', () => sound.unlock(), { once: true });
+
+        // Initialize Panel
+        buildButtons();
+    </script>
+</body>
+</html>
