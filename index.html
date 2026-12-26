@@ -209,6 +209,7 @@
 </head>
 <body class="p-3 sm:p-6">
 
+    
     <!-- Main Elevator Control Panel Bezel -->
     <div class="panel-bezel w-full landscape:max-w-full mx-full transition-all duration-300">
         <div class="brushed-metal rounded-[52px] p-4 sm:p-6 flex flex-col gap-4 sm:gap-5 relative">
@@ -339,6 +340,15 @@
     </div>
 
     <script>
+          const soundElevator = new Audio('freesound_community-elevator-ding-at-arenco-tower-dubai-38520.mp3');
+          const pressButtonElevator = new Audio('dragon-studio-button-press-382713.mp3');
+
+        function playSoundElevator() {
+             soundElevator.play();
+         }
+         function buttonElevator() {
+             pressButtonElevator.play();
+         }
         /**
          * ==========================================
          * 1. Floor Configuration (Strictly NO Floor 13)
@@ -646,7 +656,7 @@
          * Handle Floor Button Press
          */
         function handleFloorPress(targetIndex) {
-            sound.playClick();
+            buttonElevator();
 
             // If pressing the current floor while stopped or doors closing/opening
             if (targetIndex === state.currentIndex && !state.isMoving) {
@@ -748,7 +758,7 @@
             state.isWaitingToOpen = true;
             state.waitCountdown = 5;
             updateUI();
-            sound.playChime();
+            playSoundElevator();
             waitInterval = setInterval(() => {
                 state.waitCountdown -= 1;
                 if (state.waitCountdown <= 0) {
@@ -849,7 +859,7 @@
          * Function Button Listeners
          */
         btnOpenDoor.addEventListener('click', () => {
-            sound.playClick();
+            buttonElevator();
             btnOpenDoor.classList.add('door-active');
             setTimeout(() => btnOpenDoor.classList.remove('door-active'), 250);
 
@@ -859,7 +869,7 @@
         });
 
         btnCloseDoor.addEventListener('click', () => {
-            sound.playClick();
+            buttonElevator();
             btnCloseDoor.classList.add('door-active');
             setTimeout(() => btnCloseDoor.classList.remove('door-active'), 250);
 
