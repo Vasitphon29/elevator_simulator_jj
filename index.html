@@ -98,11 +98,11 @@
         /* Animated Direction Arrows */
         @keyframes arrowPulseUp {
             0%, 100% { transform: translateY(2px); opacity: 0.4; }
-            50% { transform: translateY(2px); opacity: 1; text-shadow: 0 0 14px #ff9d00; }
+            50% { transform: translateY(2px); opacity: 1; text-shadow: 0 0 14px #ffffff; }
         }
         @keyframes arrowPulseDown {
             0%, 100% { transform: translateY(-2px); opacity: 0.4; }
-            50% { transform: translateY(-2px); opacity: 1; text-shadow: 0 0 14px #ff9d00; }
+            50% { transform: translateY(-2px); opacity: 1; text-shadow: 0 0 14px #ffffff; }
         }
         .animate-arrow-up {
             animation: arrowPulseUp 0.9s ease-in-out infinite;
@@ -114,7 +114,7 @@
         /* Elevator Metallic Tactile Buttons */
         .elevator-btn {
             position: relative;
-            font-size: 1.9rem;
+            font-size: 1.8rem;
             background: radial-gradient(circle at 35% 30%, #2e2e33 0%, #17171a 70%, #0d0d0f 100%);
             border: 2px solid #35353b;
             box-shadow: 
@@ -286,7 +286,7 @@
                     <!-- Subtle Engraved Divider (hidden on landscape/desktop) -->
                     <div class="h-px w-full bg-gradient-to-r from-transparent via-zinc-700/60 to-transparent landscape:hidden lg:hidden"></div>
 
-                    <!-- Floor Buttons Grid (Generated Bottom-to-Top: B, G up to 19, NO Floor 13) -->
+                    <!-- Floor Buttons Grid (Generated Bottom-to-Top: B, G up to 25, NO Floor 13) -->
                     <div id="floorGrid" class="grid grid-cols-5 gap-2.5 sm:gap-3.5 px-1">
                         <!-- Buttons will be injected dynamically by JS in bottom-to-top order -->
                     </div>
@@ -346,22 +346,22 @@
          }
         /**
          * ==========================================
-         * 1. Floor Configuration (Strictly NO Floor 13)
+         * 1. Floor Configuration
          * ==========================================
-         * Ordered logically from lowest index (0 = B) to highest (17 = 17)
+         * Ordered logically from lowest index
          */
         const FLOORS = [
-            'B4', 'B3', 'B2', 'B1', 'LL', 'L', 'G', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12',  '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24'
+            'B4', 'B3', 'B2', 'B1', 'L', 'G', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25'
         ];
 
-        // Visual arrangement from top row to bottom row (so B & G are at the bottom like a real panel)
+        // Visual arrangement from top row to bottom row
         const BUTTON_ROWS_TOP_TO_BOTTOM = [
-            ['20',  '21',  '22',  '23', '24'],
-            ['15',  '16',  '17',  '18', '19'],
-            ['9',  '10',  '11',  '12', '14'],
-            ['4',  '5',  '6',  '7', '8'],
-            ['L',  'G',  '1',  '2', '3'],
-            ['B4',  'B3',  'B2',  'B1', 'LL']
+            ['21',  '22',  '23',  '24', '25'],
+            ['16',  '17',  '18',  '19', '20'],
+            ['10',  '11',  '12',  '14', '15'],
+            ['5',  '6',  '7',  '8', '9'],
+            ['G',  '1',  '2',  '3', '4'],
+            ['B4',  'B3',  'B2',  'B1', 'L']
         ];
 
         /**
@@ -425,9 +425,9 @@
 
                 const now = this.ctx.currentTime;
                 // First chime (E5)
-                this._playBellTone(659.25, now, 0.9, 0.16);
+                this._playBellTone(659.25, now, 0.9, 0.36);
                 // Second chime (C5) slightly after
-                this._playBellTone(523.25, now + 0.32, 1.3, 0.13);
+                this._playBellTone(523.25, now + 0.32, 1.3, 0.33);
             }
 
             _playBellTone(freq, startTime, duration, volume) {
@@ -609,9 +609,9 @@
             floorDisplay.textContent = currentFloorLabel;
 
             // Direction Arrows
-            arrowUp.className = 'text-3xl leading-none transition-colors ' +
+            arrowUp.className = 'text-5xl leading-none transition-colors ' +
                 (state.direction === 1 ? 'led-amber animate-arrow-up' : 'text-zinc-800/80');
-            arrowDown.className = 'text-3xl leading-none mt-1 transition-colors ' +
+            arrowDown.className = 'text-5xl leading-none mt-1 transition-colors ' +
                 (state.direction === -1 ? 'led-amber animate-arrow-down' : 'text-zinc-800/80');
 
             // Status Text
@@ -742,7 +742,7 @@
                     updateUI();
                     processNextMove();
                 }
-            }, 4000);
+            }, 2800);
         }
 
         /**
