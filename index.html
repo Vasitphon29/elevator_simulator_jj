@@ -287,7 +287,7 @@
                     <div class="h-px w-full bg-gradient-to-r from-transparent via-zinc-700/60 to-transparent landscape:hidden lg:hidden"></div>
 
                     <!-- Floor Buttons Grid (Generated Bottom-to-Top: B, G up to 19, NO Floor 13) -->
-                    <div id="floorGrid" class="grid grid-cols-3 gap-2.5 sm:gap-3.5 px-1">
+                    <div id="floorGrid" class="grid grid-cols-4 gap-2.5 sm:gap-3.5 px-1">
                         <!-- Buttons will be injected dynamically by JS in bottom-to-top order -->
                     </div>
 
@@ -298,13 +298,13 @@
                     <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5 px-1">
                         <!-- Open Door Button (◄►) -->
                         <button id="btnOpenDoor" class="elevator-btn h-12 sm:h-16 landscape:h-12 lg:h-14 rounded-full flex flex-col items-center justify-center gap-0.5" aria-label="เปิดประตู">
-                            <span class="text-base sm:text-xl font-bold tracking-tighter leading-none">◄►</span>
+                            <span class="text-base sm:text-xl font-bold tracking-tighter leading-none">◄|►</span>
                             <span class="text-[9px] text-zinc-400">เปิด</span>
                         </button>
 
                         <!-- Close Door Button (►◄) -->
                         <button id="btnCloseDoor" class="elevator-btn h-12 sm:h-16 landscape:h-12 lg:h-14 rounded-full flex flex-col items-center justify-center gap-0.5" aria-label="ปิดประตู">
-                            <span class="text-base sm:text-xl font-bold tracking-tighter leading-none">►◄</span>
+                            <span class="text-base sm:text-xl font-bold tracking-tighter leading-none">►|◄</span>
                             <span class="text-[9px] text-zinc-400">ปิด</span>
                         </button>
 
@@ -346,19 +346,18 @@
          * Ordered logically from lowest index (0 = B) to highest (17 = 17)
          */
         const FLOORS = [
-            'B3', 'B2', 'B1', 'P', 'G', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12',  '14', '15', '16', '17', '18', '19', '20'
+            'B4', 'B3', 'B2', 'B1', 'L', 'G', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12',  '14', '15', '16', '17', '18', '19', '20', '21', '22', '23'
         ];
 
         // Visual arrangement from top row to bottom row (so B & G are at the bottom like a real panel)
         const BUTTON_ROWS_TOP_TO_BOTTOM = [
-            ['18', '19', '20'],
-            ['15', '16', '17'],
-            ['11', '12', '14'],
-            ['8',  '9',  '10'],
-            ['5',  '6',  '7'],
-            ['2',  '3',  '4'],
-            ['P',  'G',  '1'],
-            ['B3',  'B2',  'B1']
+            ['20', '21', '22', '23'],
+            ['16', '17', '18', '19'],
+            ['11', '12', '14', '15'],
+            ['7',  '8',  '9', '10'],
+            ['3',  '4',  '5', '6'],
+            ['L',  'G',  '1',  '2'],
+            ['B4',  'B3',  'B2',  'B1']
         ];
 
         /**
