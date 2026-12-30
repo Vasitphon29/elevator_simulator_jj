@@ -3,21 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>ลิฟต์อาคารสูง - Elevator Control Panel</title>
+    <title>ลิฟต์อาคารสูง - Elevator Control Panel (Sky Tower Express)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Prompt (Thai) & Share Tech Mono / Orbitron fallback -->
+    <!-- Google Fonts: Prompt, Share Tech Mono, Orbitron, VT323, Montserrat, Roboto Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <!-- Digital-7 Mono CDN for authentic 7-segment LED look -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700&family=Prompt:wght@300;400;500;600&family=Roboto+Mono:wght@400;500;600;700&family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@200;300;400;500;600;700&family=Saira:wght@400;500&display=swap" rel="stylesheet" />
+    <!-- CDN Fonts: Digital-7 Mono, Alarm Clock, DIN[T], D-DIN -->
     <link href="https://fonts.cdnfonts.com/css/digital-7-mono" rel="stylesheet">
-    <link href="https://fonts.cdnfonts.com/css/alarm-clock" rel="stylesheet" />
+    <link href="https://fonts.cdnfonts.com/css/alarm-clock" rel="stylesheet">
     <link href="https://fonts.cdnfonts.com/css/dint" rel="stylesheet">
+    <link href="https://fonts.cdnfonts.com/css/d-din" rel="stylesheet">
+   <link href="https://fonts.cdnfonts.com/css/electronic-highway-sign" rel="stylesheet">
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css">
     <style>
+        /* Dynamic Font CSS Variables */
+        :root {
+            --font-digital: 'alarm clock', 'Digital-7 Mono', 'Share Tech Mono', monospace;
+            --font-button: 'DIN[T]', 'D-DIN', 'Gill Sans', 'Prompt', sans-serif;
+        }
+
         /* Custom Fonts & Base Full-Screen App Styles */
         html, body {
-            font-family: 'DIN[T]', 'D-DIN','Gill Sans', 'Gill Sans MT', 'Prompt', Calibri, 'Trebuchet MS', sans-serif;
+            font-family: 'Prompt', 'DIN[T]', 'D-DIN', sans-serif;
             background-color: #050505;
             color: #e5e5e5;
             margin: 0;
@@ -78,8 +88,12 @@
         }
 
         .font-digital {
-            font-family: 'alarm clock','Digital-7 Mono', 'Share Tech Mono', monospace;
+            font-family: var(--font-digital);
             font-variant-numeric: tabular-nums;
+        }
+
+        .font-elevator-btn {
+            font-family: var(--font-button);
         }
 
         .led-amber {
@@ -108,6 +122,7 @@
 
         /* Elevator Metallic Tactile Buttons */
         .elevator-btn {
+            font-family: var(--font-button);
             position: relative;
             background: radial-gradient(circle at 35% 30%, #2e2e33 0%, #17171a 70%, #0d0d0f 100%);
             border: 2px solid #35353b;
@@ -198,6 +213,53 @@
             background: #09090a;
             transform: translateY(-50%) rotate(35deg);
         }
+
+        /* Settings Modal Dark Metallic Theme */
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .settings-card-panel {
+            background: linear-gradient(145deg, #1c1c20 0%, #101013 60%, #17171a 100%);
+            border: 1px solid #35353c;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.95),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .font-option-card {
+            background: rgba(24, 24, 27, 0.9);
+            border: 1px solid #2e2e34;
+            transition: all 0.15s ease;
+        }
+        .font-option-card:hover {
+            border-color: #52525b;
+            background: rgba(39, 39, 42, 0.9);
+        }
+        .font-option-card.selected {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.12);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+            color: #fef3c7;
+        }
+
+        /* Custom scrollbar for settings modal */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #0d0d0f;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #35353b;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #52525b;
+        }
     </style>
 </head>
 <body class="p-0 m-0 h-screen w-screen overflow-hidden" style="height: 100dvh;">
@@ -206,13 +268,21 @@
     <div class="panel-bezel w-full h-full p-1 sm:p-2 rounded-none sm:rounded-2xl transition-all duration-300">
         <div class="brushed-metal w-full h-full rounded-none sm:rounded-[18px] p-3 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 relative overflow-hidden">
 
-            <!-- Top Screws & Mute Toggle Header -->
+            <!-- Top Screws, Settings & Mute Toggle Header -->
             <div class="flex items-center justify-between shrink-0">
                 <div class="screw"></div>
                 <div class="flex items-center gap-2">
                     <span class="text-[11px] sm:text-xs tracking-[0.25em] text-zinc-500 uppercase font-medium">Sky Tower Express</span>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Settings Modal Toggle Button (Gear Icon) -->
+                    <button id="settingsBtn" title="ตั้งค่าฟอนต์" class="p-1.5 rounded-full bg-zinc-900/80 border border-zinc-700/80 text-zinc-300 hover:text-amber-400 hover:border-amber-500/50 transition-colors focus:outline-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                    </button>
+
                     <!-- Mute / Unmute Button -->
                     <button id="muteBtn" title="เปิด/ปิดเสียง" class="p-1.5 rounded-full bg-zinc-900/80 border border-zinc-700/80 text-zinc-300 hover:text-amber-400 hover:border-amber-500/50 transition-colors focus:outline-none">
                         <!-- Sound On SVG -->
@@ -250,11 +320,8 @@
 
                             <!-- Current Floor Number -->
                             <div class="flex-1 flex items-center overflow-hidden">
-                              <div id="floorDisplay" class="w-full font-digital led-amber text-[22vmin] sm:text-[18vmin] landscape:text-[32vh] leading-none tracking-wider select-none text-center">G</div>
+                                <div id="floorDisplay" class="w-full font-digital led-amber text-[22vmin] sm:text-[18vmin] landscape:text-[32vh] leading-none tracking-wider select-none text-center">G</div>
                             </div>
-
-                            <!-- Balance Spacer 
-                            <div class="w-12 sm:w-16 shrink-0"></div>-->
                         </div>
 
                         <!-- Bottom Display Area: Status Bar & Door Simulation -->
@@ -277,7 +344,7 @@
                 <!-- Right Column: Floor Buttons Grid & Function Buttons -->
                 <div class="h-full min-h-0 flex flex-col justify-between gap-2 sm:gap-3">
                     
-                    <!-- Floor Buttons Grid (Generated Bottom-to-Top: B4 to 25, NO Floor 13) -->
+                    <!-- Floor Buttons Grid (Generated Top-to-Bottom: 25 down to B4, NO Floor 13) -->
                     <div id="floorGrid" class="flex-1 min-h-0 grid grid-cols-5 grid-rows-6 gap-2 sm:gap-3">
                         <!-- Buttons will be injected dynamically by JS -->
                     </div>
@@ -286,14 +353,14 @@
                     <div class="h-px w-full bg-gradient-to-r from-transparent via-zinc-700/60 to-transparent shrink-0"></div>
 
                     <!-- Function Buttons Row: Open Door, Close Door, Alarm Bell -->
-                    <div class="grid grid-cols-3 gap-2 sm:gap-3 h-14 sm:h-16 landscape:h-14 lg:h-16 shrink-0">
-                        <!-- Open Door Button (◄►) -->
+                    <div class="grid grid-cols-3 gap-2 sm:gap-3 h-10 sm:h-12 landscape:h-10 lg:h-10 shrink-0">
+                        <!-- Open Door Button (◄|►) -->
                         <button id="btnOpenDoor" class="elevator-btn h-full w-full rounded-2xl flex flex-col items-center justify-center gap-0.5" aria-label="เปิดประตู">
                             <span class="text-base sm:text-xl font-bold tracking-tighter leading-none">◄|►</span>
                             <span class="text-[10px] sm:text-xs text-zinc-400">เปิด</span>
                         </button>
 
-                        <!-- Close Door Button (►◄) -->
+                        <!-- Close Door Button (►|◄) -->
                         <button id="btnCloseDoor" class="elevator-btn h-full w-full rounded-2xl flex flex-col items-center justify-center gap-0.5" aria-label="ปิดประตู">
                             <span class="text-base sm:text-xl font-bold tracking-tighter leading-none">►|◄</span>
                             <span class="text-[10px] sm:text-xs text-zinc-400">ปิด</span>
@@ -324,6 +391,116 @@
         </div>
     </div>
 
+    <!-- Settings Modal (Dark Metallic Theme) -->
+    <div id="settingsModal" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-3 sm:p-6">
+        <div class="settings-card-panel w-full max-w-2xl max-h-[90dvh] rounded-2xl flex flex-col overflow-hidden text-zinc-200">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-800 bg-zinc-900/60 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-amber-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-medium text-white leading-tight">ตั้งค่ารูปแบบฟอนต์</h2>
+                        <p class="text-[11px] text-zinc-400">เปลี่ยนแปลงมีผลทันทีและบันทึกอัตโนมัติ</p>
+                    </div>
+                </div>
+                <button id="closeSettingsTop" class="p-2 rounded-full text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors" aria-label="ปิดหน้าต่างตั้งค่า">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div class="p-5 overflow-y-auto custom-scroll flex flex-col gap-6">
+                
+                <!-- Live Preview Box -->
+                <div class="led-display-screen rounded-xl p-4 flex items-center justify-between gap-4 border border-zinc-800" style="display: none;">
+                    <div class="flex flex-col">
+                        <span class="text-[10px] uppercase tracking-widest text-zinc-500">ตัวอย่างหน้าจอ LED</span>
+                        <span id="previewFloor" class="font-digital text-5xl sm:text-6xl text-white leading-none mt-1">18</span>
+                        <span id="previewStatus" class="font-digital text-xs sm:text-sm text-zinc-300 tracking-widest mt-1">GOING UP</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-zinc-900 border border-zinc-600 flex items-center justify-center shadow-inner">
+                            <span id="previewBtnText" class="font-elevator-btn text-xl sm:text-2xl text-white">G</span>
+                        </div>
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-zinc-900 border border-white/70 flex items-center justify-center shadow-[0_0_12px_rgba(255,255,255,0.25)]">
+                            <span class="font-elevator-btn text-xl sm:text-2xl text-white">25</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 1: Digital LED Font -->
+                <div class="flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-medium text-zinc-200 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            ฟอนต์เลขดิจิตอล (หน้าจอแสดงชั้น & สถานะ)
+                        </label>
+                        <span id="currentDigitalLabel" class="text-[11px] text-amber-400/90 font-mono">Alarm Clock</span>
+                    </div>
+                    <div id="digitalFontOptions" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <!-- Options injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Section 2: Elevator Button Font -->
+                <div class="flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-medium text-zinc-200 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                            ฟอนต์ปุ่มลิฟต์ (ตัวเลขชั้น & ปุ่มฟังก์ชัน)
+                        </label>
+                        <span id="currentButtonLabel" class="text-[11px] text-sky-400/90 font-mono">DIN[T]</span>
+                    </div>
+                    <div id="buttonFontOptions" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <!-- Options injected by JS -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3.5 border-t border-zinc-800 bg-zinc-900/70 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                    <button id="resetFontsBtn" class="px-3.5 py-2 rounded-xl text-xs bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 transition-colors flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="1 4 1 10 7 10"></polyline>
+                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                        </svg>
+                        รีเซ็ตฟอนต์
+                    </button>
+                    <button id="resetAllDataBtn" class="px-3.5 py-2 rounded-xl text-xs bg-red-950/70 hover:bg-red-900/80 border border-red-800/70 text-red-200 transition-colors flex items-center gap-1.5" title="ล้างข้อมูลที่บันทึกทั้งหมดและกลับสู่ค่าเริ่มต้น">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                            <path d="M10 11v6"></path>
+                            <path d="M14 11v6"></path>
+                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                        </svg>
+                        ล้างข้อมูลที่บันทึกทั้งหมด (รีเซ็ตระบบ)
+                    </button>
+                </div>
+                <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                    <span class="text-[11px] text-emerald-400/90 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        บันทึกค่าอัตโนมัติลงในเครื่องเรียบร้อยแล้ว
+                    </span>
+                    <button id="closeSettingsDone" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-500 hover:bg-amber-400 text-zinc-950 transition-colors shadow-lg shadow-amber-500/20 shrink-0">
+                        ปิด / เสร็จสิ้น
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Emergency Toast Message Box (No alert() used) -->
     <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-red-950/95 border border-red-500/60 text-red-100 px-5 py-2.5 rounded-full text-xs sm:text-sm shadow-2xl backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2 z-50">
         <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
@@ -331,43 +508,149 @@
     </div>
 
     <script>
-        const audio = new Audio('sound.mp3');
+        /**
+         * ==========================================
+         * 1. Font Configuration & LocalStorage
+         * ==========================================
+         */
+        const STORAGE_KEY_DIGITAL = 'skyTower_fontDigital';
+        const STORAGE_KEY_BUTTON = 'skyTower_fontButton';
+        const STORAGE_KEY_MUTED = 'skyTower_muted';
+        const STORAGE_KEY_STATE = 'skyTower_elevatorState';
 
-        function playSound() {
-            audio.play().catch(() => {});
+        const DIGITAL_FONT_OPTIONS = [
+            { id: 'alarm-clock', name: 'Alarm Clock', family: "'alarm clock', 'Digital-7 Mono', monospace" },
+            { id: 'digital-7', name: 'Digital-7 Mono', family: "'Digital-7 Mono', 'Share Tech Mono', monospace" },
+            { id: 'share-tech', name: 'Share Tech Mono', family: "'Share Tech Mono', monospace" },
+            { id: 'orbitron', name: 'Orbitron', family: "'Orbitron', sans-serif" },
+            { id: 'vt323', name: 'VT323', family: "'VT323', monospace" },
+            { id: 'roboto-mono', name: 'Roboto Mono', family: "'Roboto Mono', monospace" },
+            { id: 'dint', name: 'DIN[T]', family: "'DIN[T]', 'D-DIN', sans-serif" },
+            { id: 'prompt', name: 'Prompt', family: "'Prompt', sans-serif" },
+            { id: 'electronic-highway-sign', name: 'Electronic Highway Sign', family: "'Electronic Highway Sign','Prompt', sans-serif" },
+            { id: 'dseg14-classic', name: 'DSEG14 Classic', family: "'DSEG14-Classic','Electronic Highway Sign','Prompt', sans-serif" },
+            { id: 'jetbrains-mono', name: 'JetBrains-Mono', family: "'JetBrains Mono','Prompt', sans-serif" },
+            { id: 'montserrat', name: 'Montserrat', family: "'Montserrat', sans-serif" },
+            
+        ];
+
+        const BUTTON_FONT_OPTIONS = [
+            { id: 'dint', name: 'DIN[T]', family: "'DIN[T]', 'D-DIN', 'Gill Sans', sans-serif" },
+            { id: 'prompt', name: 'Prompt', family: "'Prompt', sans-serif" },
+            { id: 'montserrat', name: 'Montserrat', family: "'Montserrat', sans-serif" },
+            { id: 'orbitron', name: 'Orbitron', family: "'Orbitron', sans-serif" },
+            { id: 'share-tech', name: 'Share Tech Mono', family: "'Share Tech Mono', monospace" },
+            { id: 'roboto-mono', name: 'Roboto Mono', family: "'Roboto Mono', monospace" },
+            { id: 'alarm-clock', name: 'Alarm Clock', family: "'alarm clock', 'Digital-7 Mono', monospace" },
+            { id: 'digital-7', name: 'Digital-7 Mono', family: "'Digital-7 Mono', monospace" }
+        ];
+
+        const DEFAULT_DIGITAL_ID = 'alarm-clock';
+        const DEFAULT_BUTTON_ID = 'dint';
+
+        let activeDigitalId = localStorage.getItem(STORAGE_KEY_DIGITAL) || DEFAULT_DIGITAL_ID;
+        let activeButtonId = localStorage.getItem(STORAGE_KEY_BUTTON) || DEFAULT_BUTTON_ID;
+
+        function applyFonts(digitalId, buttonId) {
+            const digitalObj = DIGITAL_FONT_OPTIONS.find(f => f.id === digitalId) || DIGITAL_FONT_OPTIONS[0];
+            const buttonObj = BUTTON_FONT_OPTIONS.find(f => f.id === buttonId) || BUTTON_FONT_OPTIONS[0];
+
+            activeDigitalId = digitalObj.id;
+            activeButtonId = buttonObj.id;
+
+            // Update CSS variables immediately (Live Update)
+            document.documentElement.style.setProperty('--font-digital', digitalObj.family);
+            document.documentElement.style.setProperty('--font-button', buttonObj.family);
+
+            // Persist to localStorage
+            try {
+                localStorage.setItem(STORAGE_KEY_DIGITAL, activeDigitalId);
+                localStorage.setItem(STORAGE_KEY_BUTTON, activeButtonId);
+            } catch (e) {}
+
+            // Update labels & selected card state in Settings Modal
+            const digitalLabelEl = document.getElementById('currentDigitalLabel');
+            const buttonLabelEl = document.getElementById('currentButtonLabel');
+            if (digitalLabelEl) digitalLabelEl.textContent = digitalObj.name;
+            if (buttonLabelEl) buttonLabelEl.textContent = buttonObj.name;
+
+            document.querySelectorAll('[data-digital-font]').forEach(el => {
+                el.classList.toggle('selected', el.dataset.digitalFont === activeDigitalId);
+            });
+            document.querySelectorAll('[data-button-font]').forEach(el => {
+                el.classList.toggle('selected', el.dataset.buttonFont === activeButtonId);
+            });
+        }
+
+        function buildFontOptionCards() {
+            const digitalContainer = document.getElementById('digitalFontOptions');
+            const buttonContainer = document.getElementById('buttonFontOptions');
+
+            digitalContainer.innerHTML = '';
+            DIGITAL_FONT_OPTIONS.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.digitalFont = opt.id;
+                btn.className = 'font-option-card rounded-xl p-2.5 flex flex-col items-center justify-center gap-1 text-center cursor-pointer';
+                btn.innerHTML = `
+                    <span class="text-xl leading-none text-white" style="font-family: ${opt.family};">18</span>
+                    <span class="text-[10px] text-zinc-400 truncate w-full">${opt.name}</span>
+                `;
+                btn.addEventListener('click', () => {
+                    sound.playClick();
+                    applyFonts(opt.id, activeButtonId);
+                });
+                digitalContainer.appendChild(btn);
+            });
+
+            buttonContainer.innerHTML = '';
+            BUTTON_FONT_OPTIONS.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.buttonFont = opt.id;
+                btn.className = 'font-option-card rounded-xl p-2.5 flex flex-col items-center justify-center gap-1 text-center cursor-pointer';
+                btn.innerHTML = `
+                    <span class="text-xl leading-none text-white" style="font-family: ${opt.family};">25</span>
+                    <span class="text-[10px] text-zinc-400 truncate w-full">${opt.name}</span>
+                `;
+                btn.addEventListener('click', () => {
+                    sound.playClick();
+                    applyFonts(activeDigitalId, opt.id);
+                });
+                buttonContainer.appendChild(btn);
+            });
+
+            applyFonts(activeDigitalId, activeButtonId);
         }
 
         /**
          * ==========================================
-         * 1. Floor Configuration
+         * 2. Floor Configuration
          * ==========================================
-         * Ordered logically from lowest index
          */
         const FLOORS = [
             'B4', 'B3', 'B2', 'B1', 'LG', 'G', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25'
         ];
 
-        // Visual arrangement from top row to bottom row
+        // Visual arrangement from top row to bottom row (5 columns x 6 rows)
         const BUTTON_ROWS_TOP_TO_BOTTOM = [
-            ['21',  '22',  '23',  '24', '25'],
-            ['16',  '17',  '18',  '19', '20'],
-            ['10',  '11',  '12',  '14', '15'],
-            ['5',  '6',  '7',  '8', '9'],
-            ['G',  '1',  '2',  '3', '4'],
-            ['B4',  'B3',  'B2',  'B1', 'LG']
+            ['21', '22', '23', '24', '25'],
+            ['16', '17', '18', '19', '20'],
+            ['10', '11', '12', '14', '15'],
+            ['5',  '6',  '7',  '8',  '9'],
+            ['G',  '1',  '2',  '3',  '4'],
+            ['B4', 'B3', 'B2', 'B1', 'LG']
         ];
 
         /**
          * ==========================================
-         * 2. Web Audio API Synthesizer (iOS/Safari Safe)
+         * 3. Web Audio API Synthesizer (iOS/Safari Safe)
          * ==========================================
          */
         class ElevatorSound {
             constructor() {
                 this.ctx = null;
                 this.muted = false;
-                this.alarmOsc = null;
-                this.alarmGain = null;
                 this.alarmInterval = null;
             }
 
@@ -388,7 +671,6 @@
                 if (muted) this.stopAlarm();
             }
 
-            // Crisp mechanical button click
             playClick() {
                 this.unlock();
                 if (this.muted || !this.ctx) return;
@@ -411,15 +693,12 @@
                 osc.stop(now + 0.055);
             }
 
-            // Pleasant dual-tone arrival chime ("Ding-Dong")
             playChime() {
                 this.unlock();
                 if (this.muted || !this.ctx) return;
 
                 const now = this.ctx.currentTime;
-                // First chime (E5)
                 this._playBellTone(659.25, now, 0.9, 0.36);
-                // Second chime (C5) slightly after
                 this._playBellTone(523.25, now + 0.32, 1.3, 0.33);
             }
 
@@ -453,7 +732,6 @@
                 overtone.stop(startTime + duration + 0.05);
             }
 
-            // Subtle pneumatic/hydraulic door whoosh
             playDoorSound(isOpening) {
                 this.unlock();
                 if (this.muted || !this.ctx) return;
@@ -492,7 +770,6 @@
                 noise.start(now);
             }
 
-            // Emergency Alarm Bell (repetitive metallic ring)
             startAlarm() {
                 this.unlock();
                 if (this.muted || !this.ctx) return;
@@ -528,23 +805,22 @@
 
         /**
          * ==========================================
-         * 3. Elevator State Machine & Queue Physics
+         * 4. Elevator State Machine & Queue Physics
          * ==========================================
          */
         const sound = new ElevatorSound();
 
         const state = {
-            currentIndex: FLOORS.indexOf('G'), // Start at Ground floor
+            currentIndex: FLOORS.indexOf('G'),
             direction: 0, // 0 = idle, 1 = up, -1 = down
-            queue: new Set(), // Set of floor indices
+            queue: new Set(),
             doorState: 'LOCKED', // 'LOCKED', 'OPENING', 'OPEN', 'CLOSING'
-            doorProgress: 0, // 0 = closed, 1 = fully open
+            doorProgress: 0,
             isMoving: false,
             isWaitingToOpen: false,
             waitCountdown: 0
         };
 
-        // Timers
         let moveTimer = null;
         let doorTimer = null;
         let doorHoldTimer = null;
@@ -569,11 +845,147 @@
         const toastBox = document.getElementById('toastBox');
         const toastText = document.getElementById('toastText');
 
+        // Settings Modal Elements
+        const settingsBtn = document.getElementById('settingsBtn');
+        const settingsModal = document.getElementById('settingsModal');
+        const closeSettingsTop = document.getElementById('closeSettingsTop');
+        const closeSettingsDone = document.getElementById('closeSettingsDone');
+        const resetFontsBtn = document.getElementById('resetFontsBtn');
+        const resetAllDataBtn = document.getElementById('resetAllDataBtn');
+
         const floorButtons = new Map();
 
         /**
-         * Build the Floor Buttons Grid (Bottom-to-Top layout)
+         * ==========================================
+         * 5. Advanced Persistence (localStorage)
+         * ==========================================
          */
+        function saveAppState() {
+            try {
+                const payload = {
+                    currentIndex: state.currentIndex,
+                    direction: state.direction,
+                    queue: Array.from(state.queue),
+                    doorState: state.doorState,
+                    doorProgress: state.doorProgress,
+                    isMoving: state.isMoving,
+                    lastSavedAt: Date.now()
+                };
+                localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(payload));
+                localStorage.setItem(STORAGE_KEY_MUTED, sound.muted ? '1' : '0');
+                localStorage.setItem(STORAGE_KEY_DIGITAL, activeDigitalId);
+                localStorage.setItem(STORAGE_KEY_BUTTON, activeButtonId);
+            } catch (e) {
+                // Ignore storage quota or private mode errors
+            }
+        }
+
+        function loadAndRestoreAppState() {
+            // 1. Restore Mute State
+            try {
+                const savedMuted = localStorage.getItem(STORAGE_KEY_MUTED);
+                if (savedMuted !== null) {
+                    const isMuted = savedMuted === '1';
+                    sound.setMuted(isMuted);
+                    iconSoundOn.classList.toggle('hidden', isMuted);
+                    iconSoundOff.classList.toggle('hidden', !isMuted);
+                }
+            } catch (e) {}
+
+            // 2. Restore Elevator State
+            try {
+                const rawState = localStorage.getItem(STORAGE_KEY_STATE);
+                if (!rawState) return;
+                const saved = JSON.parse(rawState);
+
+                if (typeof saved.currentIndex === 'number' && saved.currentIndex >= 0 && saved.currentIndex < FLOORS.length) {
+                    state.currentIndex = saved.currentIndex;
+                }
+                if (saved.direction === -1 || saved.direction === 0 || saved.direction === 1) {
+                    state.direction = saved.direction;
+                }
+                if (Array.isArray(saved.queue)) {
+                    state.queue = new Set(
+                        saved.queue.filter(idx => typeof idx === 'number' && idx >= 0 && idx < FLOORS.length)
+                    );
+                }
+                if (typeof saved.doorState === 'string') {
+                    state.doorState = saved.doorState;
+                }
+                if (typeof saved.doorProgress === 'number') {
+                    state.doorProgress = Math.max(0, Math.min(1, saved.doorProgress));
+                }
+
+                // Clear active timers before resuming
+                clearTimeout(moveTimer);
+                clearInterval(doorTimer);
+                clearTimeout(doorHoldTimer);
+                clearInterval(waitInterval);
+                state.isWaitingToOpen = false;
+                state.isMoving = false;
+
+                updateUI();
+
+                // Seamlessly resume elevator operation
+                if (state.doorState === 'OPEN') {
+                    // Hold open briefly then close and continue queue
+                    resetDoorHoldTimer();
+                } else if (state.doorState === 'OPENING') {
+                    openDoors();
+                } else if (state.doorState === 'CLOSING') {
+                    closeDoors();
+                } else {
+                    // Door is LOCKED
+                    state.doorState = 'LOCKED';
+                    state.doorProgress = 0;
+                    if (state.queue.size > 0) {
+                        setTimeout(processNextMove, 450);
+                    } else {
+                        state.direction = 0;
+                        updateUI();
+                    }
+                }
+            } catch (e) {
+                // Fallback safely if stored JSON is corrupted
+            }
+        }
+
+        function resetAllSystemData() {
+            clearTimeout(moveTimer);
+            clearInterval(doorTimer);
+            clearTimeout(doorHoldTimer);
+            clearInterval(waitInterval);
+
+            try {
+                localStorage.removeItem(STORAGE_KEY_STATE);
+                localStorage.removeItem(STORAGE_KEY_MUTED);
+                localStorage.removeItem(STORAGE_KEY_DIGITAL);
+                localStorage.removeItem(STORAGE_KEY_BUTTON);
+            } catch (e) {}
+
+            // Reset fonts to default
+            applyFonts(DEFAULT_DIGITAL_ID, DEFAULT_BUTTON_ID);
+
+            // Reset sound to unmuted
+            sound.setMuted(false);
+            iconSoundOn.classList.remove('hidden');
+            iconSoundOff.classList.add('hidden');
+
+            // Reset elevator state to Ground floor, no queue, door locked
+            state.currentIndex = FLOORS.indexOf('G');
+            state.direction = 0;
+            state.queue.clear();
+            state.doorState = 'LOCKED';
+            state.doorProgress = 0;
+            state.isMoving = false;
+            state.isWaitingToOpen = false;
+            state.waitCountdown = 0;
+
+            updateUI();
+            saveAppState();
+            showToast('ล้างข้อมูลและรีเซ็ตระบบกลับสู่ค่าเริ่มต้นแล้ว', 2500);
+        }
+
         function buildButtons() {
             floorGrid.innerHTML = '';
             BUTTON_ROWS_TOP_TO_BOTTOM.forEach(row => {
@@ -581,7 +993,7 @@
                     const idx = FLOORS.indexOf(label);
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = 'elevator-btn h-full w-full rounded-2xl flex items-center justify-center font-medium tracking-tight text-lg sm:text-2xl lg:text-5xl';
+                    btn.className = 'elevator-btn h-full w-full rounded-2xl flex items-center justify-center font-medium tracking-tight text-lg sm:text-3xl lg:text-5xl';
                     btn.textContent = label;
                     btn.dataset.floor = label;
                     btn.dataset.index = idx;
@@ -594,40 +1006,32 @@
             updateUI();
         }
 
-        /**
-         * Update all visual indicators on the panel
-         */
         function updateUI() {
             const currentFloorLabel = FLOORS[state.currentIndex];
             floorDisplay.textContent = currentFloorLabel;
 
-            // Direction Arrows
             arrowUp.className = 'text-4xl sm:text-5xl landscape:text-6xl leading-none transition-colors ' +
                 (state.direction === 1 ? 'led-amber animate-arrow-up' : 'text-zinc-800/80');
             arrowDown.className = 'text-4xl sm:text-5xl landscape:text-6xl leading-none mt-1 transition-colors ' +
                 (state.direction === -1 ? 'led-amber animate-arrow-down' : 'text-zinc-800/80');
 
-            // Status Text
             let statusStr = 'DOOR LOCKED';
-            if (state.isWaitingToOpen) statusStr = `ARRIVED`;
+            if (state.isWaitingToOpen) statusStr = 'ARRIVED';
             else if (state.doorState === 'OPENING') statusStr = 'OPENING';
             else if (state.doorState === 'OPEN') statusStr = 'OPEN';
             else if (state.doorState === 'CLOSING') statusStr = 'CLOSING';
             else if (state.isMoving) statusStr = state.direction === 1 ? 'GOING UP' : 'GOING DOWN';
             statusDisplay.textContent = statusStr;
 
-            // Visual Doors
-            const translateVal = state.doorProgress * 92; // leave slight edge visible
+            const translateVal = state.doorProgress * 92;
             doorLeft.style.transform = `translateX(-${translateVal}%)`;
             doorRight.style.transform = `translateX(${translateVal}%)`;
 
-            // Update floor buttons LED state
             floorButtons.forEach((btn, idx) => {
                 btn.classList.toggle('queued', state.queue.has(idx));
                 btn.classList.toggle('current-floor', idx === state.currentIndex && !state.isMoving);
             });
 
-            // Queue summary text
             if (state.isWaitingToOpen) {
                 queueText.textContent = `ถึงชั้น ${currentFloorLabel} แล้ว — กำลังเปิดประตูใน ${state.waitCountdown} วินาที`;
             } else if (state.queue.size === 0) {
@@ -638,19 +1042,16 @@
                     .map(i => FLOORS[i]);
                 queueText.textContent = `คิวชั้น: ${sortedLabels.join(', ')}`;
             }
+
+            // Real-time persistence on every UI state change
+            saveAppState();
         }
 
-        /**
-         * Handle Floor Button Press
-         */
         function handleFloorPress(targetIndex) {
             sound.playClick();
 
-            // If pressing the current floor while stopped or doors closing/opening
             if (targetIndex === state.currentIndex && !state.isMoving) {
-                if (state.isWaitingToOpen) {
-                    return;
-                }
+                if (state.isWaitingToOpen) return;
                 if (state.doorState === 'LOCKED' || state.doorState === 'CLOSING') {
                     openDoors();
                 } else if (state.doorState === 'OPEN') {
@@ -659,19 +1060,14 @@
                 return;
             }
 
-            // Add to queue
             state.queue.add(targetIndex);
             updateUI();
 
-            // Start moving if currently idle, not waiting to open, and doors are locked
             if (!state.isMoving && !state.isWaitingToOpen && state.doorState === 'LOCKED') {
                 processNextMove();
             }
         }
 
-        /**
-         * Smart Direction-First Queue Scheduling (LOOK algorithm)
-         */
         function decideNextDirection() {
             if (state.queue.size === 0) return 0;
 
@@ -683,7 +1079,6 @@
             } else if (state.direction === -1) {
                 return hasBelow ? -1 : (hasAbove ? 1 : 0);
             } else {
-                // Idle: pick nearest queued floor
                 let nearestDist = Infinity;
                 let nearestDir = 0;
                 state.queue.forEach(idx => {
@@ -697,9 +1092,6 @@
             }
         }
 
-        /**
-         * Move the elevator step by step
-         */
         function processNextMove() {
             clearTimeout(moveTimer);
 
@@ -722,11 +1114,9 @@
             state.isMoving = true;
             updateUI();
 
-            // Realistic high-rise travel time per floor (2.8 seconds per floor)
             moveTimer = setTimeout(() => {
                 state.currentIndex += state.direction;
 
-                // Arrived at a queued floor! Wait 5 seconds before chime & opening doors
                 if (state.queue.has(state.currentIndex)) {
                     state.queue.delete(state.currentIndex);
                     state.isMoving = false;
@@ -738,9 +1128,6 @@
             }, 2800);
         }
 
-        /**
-         * Wait 5 full seconds upon arrival before playing chime and opening doors
-         */
         function startArrivalWait() {
             clearInterval(waitInterval);
             state.isWaitingToOpen = true;
@@ -760,9 +1147,6 @@
             }, 1000);
         }
 
-        /**
-         * Smooth Door Open Animation
-         */
         function openDoors() {
             if (state.isMoving) return;
             clearInterval(doorTimer);
@@ -788,9 +1172,6 @@
             }, 150);
         }
 
-        /**
-         * Hold doors open before auto-closing
-         */
         function resetDoorHoldTimer() {
             clearTimeout(doorHoldTimer);
             doorHoldTimer = setTimeout(() => {
@@ -798,9 +1179,6 @@
             }, 7000);
         }
 
-        /**
-         * Smooth Door Close Animation
-         */
         function closeDoors() {
             if (state.isMoving || state.doorState === 'LOCKED' || state.doorState === 'CLOSING') return;
             clearInterval(doorTimer);
@@ -819,7 +1197,6 @@
                     state.doorState = 'LOCKED';
                     updateUI();
 
-                    // Continue moving if there are remaining floors in queue
                     if (state.queue.size > 0) {
                         setTimeout(processNextMove, 300);
                     } else {
@@ -830,9 +1207,6 @@
             }, 150);
         }
 
-        /**
-         * Toast notification helper
-         */
         function showToast(msg, duration = 2000) {
             toastText.textContent = msg;
             toastBox.classList.remove('opacity-0', 'pointer-events-none');
@@ -842,9 +1216,7 @@
             }, duration);
         }
 
-        /**
-         * Function Button Listeners
-         */
+        // Function Button Listeners
         btnOpenDoor.addEventListener('click', () => {
             sound.playClick();
             btnOpenDoor.classList.add('door-active');
@@ -865,7 +1237,7 @@
             }
         });
 
-        // Alarm button (press & hold OR tap)
+        // Alarm button
         const triggerAlarmStart = (e) => {
             e.preventDefault();
             btnAlarm.classList.add('active');
@@ -891,17 +1263,63 @@
             sound.setMuted(nextMuted);
             iconSoundOn.classList.toggle('hidden', nextMuted);
             iconSoundOff.classList.toggle('hidden', !nextMuted);
+            saveAppState();
             if (!nextMuted) {
                 sound.playClick();
             }
         });
 
-        // Unlock AudioContext on first user interaction anywhere on the page (for iOS/Safari)
+        // Settings Modal Open / Close / Reset
+        function openSettings() {
+            sound.playClick();
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+        }
+
+        function closeSettings() {
+            sound.playClick();
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        }
+
+        settingsBtn.addEventListener('click', openSettings);
+        closeSettingsTop.addEventListener('click', closeSettings);
+        closeSettingsDone.addEventListener('click', closeSettings);
+
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) {
+                closeSettings();
+            }
+        });
+
+        resetFontsBtn.addEventListener('click', () => {
+            sound.playClick();
+            applyFonts(DEFAULT_DIGITAL_ID, DEFAULT_BUTTON_ID);
+            saveAppState();
+        });
+
+        resetAllDataBtn.addEventListener('click', () => {
+            sound.playClick();
+            resetAllSystemData();
+        });
+
+        // Save state immediately when app is backgrounded, swiped away, or closed
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                saveAppState();
+            }
+        });
+        window.addEventListener('pagehide', saveAppState);
+        window.addEventListener('beforeunload', saveAppState);
+
+        // Unlock AudioContext on first user interaction anywhere on the page
         document.body.addEventListener('touchstart', () => sound.unlock(), { once: true, passive: true });
         document.body.addEventListener('click', () => sound.unlock(), { once: true });
 
-        // Initialize Panel
+        // Initialize Panel, Font Settings & Restore Saved State
+        buildFontOptionCards();
         buildButtons();
+        loadAndRestoreAppState();
     </script>
 </body>
 </html>
