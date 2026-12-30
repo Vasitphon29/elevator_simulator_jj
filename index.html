@@ -243,18 +243,18 @@
                         <!-- Upper Display Area: Arrows & Huge Floor Number -->
                         <div class="flex-1 min-h-0 flex items-center justify-between px-2 sm:px-4">
                             <!-- Direction Arrow Container -->
-                            <div class="flex flex-col items-center justify-center w-12 sm:w-16 shrink-0">
+                            <div class="flex flex-col items-center justify-center w-12 sm:w-16 shrink-0" style="display: none;">
                                 <span id="arrowUp" class="text-4xl sm:text-5xl landscape:text-6xl leading-none text-zinc-800 transition-colors">▲</span>
                                 <span id="arrowDown" class="text-4xl sm:text-5xl landscape:text-6xl leading-none text-zinc-800 transition-colors mt-1">▼</span>
                             </div>
 
                             <!-- Current Floor Number -->
-                            <div class="flex-1 flex items-center justify-center overflow-hidden">
-                                <div id="floorDisplay" class="font-digital led-amber text-[22vmin] sm:text-[18vmin] landscape:text-[28vh] leading-none tracking-wider select-none text-center">G</div>
+                            <div class="flex-1 flex items-center overflow-hidden">
+                              <div id="floorDisplay" class="w-full font-digital led-amber text-[22vmin] sm:text-[18vmin] landscape:text-[32vh] leading-none tracking-wider select-none text-right">G</div>
                             </div>
 
-                            <!-- Balance Spacer -->
-                            <div class="w-12 sm:w-16 shrink-0"></div>
+                            <!-- Balance Spacer 
+                            <div class="w-12 sm:w-16 shrink-0"></div>-->
                         </div>
 
                         <!-- Bottom Display Area: Status Bar & Door Simulation -->
